@@ -1,0 +1,2479 @@
+{
+  "id": "magaambya-sot-v1",
+  "version": "1.0.0",
+  "name": "《万千之力》玛甘比校园成长规则",
+  "description": "Pathfinder 2e《万千之力》玛甘比魔法学院校园成长体系（角色等级 1～14 级），支持 4 卷标准制与 3 卷压缩制。",
+  "systemTag": "PF2e · Strength of Thousands",
+  "defaultVariantKey": "standard_4vol",
+  "variants": [
+    {
+      "key": "standard_4vol",
+      "name": "标准版（4 卷学期制）",
+      "volumes": 4,
+      "termWindowsPerVolume": 5,
+      "unitsPerTermWindow": 6,
+      "vacationUnitsPerVolume": 10,
+      "progressPerAction": 3,
+      "description": "4 学期 + 4 假期，每人总计 160 时间单位，每次成长行动获得 3 点进度，理论总进度 480 点。"
+    },
+    {
+      "key": "compressed_3vol",
+      "name": "压缩版（3 卷学期制）",
+      "volumes": 3,
+      "termWindowsPerVolume": 5,
+      "unitsPerTermWindow": 6,
+      "vacationUnitsPerVolume": 10,
+      "progressPerAction": 4,
+      "description": "3 学期 + 3 假期，每人总计 120 时间单位，每次成长行动获得 4 点进度，理论总进度 480 点。"
+    }
+  ],
+  "variables": {
+    "progressPerAction": 3,
+    "borrowSlotHardCap": 2,
+    "npcWindowInteractionCap": 2,
+    "dormBonusPerWindow": 1,
+    "giftBonusPerNpcPerVolume": 1
+  },
+  "trackCategories": [
+    {
+      "key": "academic",
+      "name": "学业专业",
+      "color": "#28527A",
+      "icon": "BookOpen",
+      "description": "法术原理、法术技艺与法术工艺三大专业，合计构成总学业值。"
+    },
+    {
+      "key": "social",
+      "name": "人际羁绊",
+      "color": "#B84A32",
+      "icon": "Users",
+      "description": "与学院同学、导师及校外友人的独立关系轨道，合计构成人际网络总值 S。"
+    },
+    {
+      "key": "extracurricular",
+      "name": "业余活动",
+      "color": "#266852",
+      "icon": "Compass",
+      "description": "九大独立业余修习与工坊方向，涵盖博学、训练、炼金、工匠、医护、心灵、战术与野外实践。"
+    }
+  ],
+  "tracks": [
+    {
+      "key": "spell_theory",
+      "name": "法术原理",
+      "englishName": "Spell Theory",
+      "category": "academic",
+      "description": "研究法术、仪式、施法理论及现有法术的特殊变体。",
+      "accentColor": "#28527A",
+      "icon": "Sparkles",
+      "maxProgress": null,
+      "milestoneCap": 60,
+      "sortOrder": 1,
+      "milestones": [
+        {
+          "key": "st_12",
+          "title": "原理初探",
+          "threshold": 12,
+          "order": 1,
+          "minLevel": 1,
+          "description": "前置：学识技能受训。获得一项奥法、自然、神秘、宗教或仪式相关技能专长；可登记第 1 个法术原理研究。",
+          "rewards": [
+            {
+              "key": "st_12_reward",
+              "name": "原理技能专长与研究资格 I",
+              "description": "获得一项符合先决条件的奥法、自然、神秘、宗教或仪式相关技能专长；开放第 1 个法术原理研究登记。",
+              "effects": [
+                {
+                  "type": "GRANT_CHOICE",
+                  "choiceGroup": "academic_theory_skill_feat",
+                  "count": 1,
+                  "description": "一项符合先决条件的奥法、自然、神秘、宗教或仪式相关技能专长（前置：学识技能受训）"
+                },
+                {
+                  "type": "UNLOCK_RESEARCH_SLOT",
+                  "branchKey": "spell_theory",
+                  "slotNumber": 1,
+                  "description": "可登记并开启第 1 个法术原理研究"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "st_24",
+          "title": "仪轨通解",
+          "threshold": 24,
+          "order": 2,
+          "minLevel": 2,
+          "description": "前置：学识技能受训。可登记并开启第 2 个法术原理研究。",
+          "rewards": [
+            {
+              "key": "st_24_reward",
+              "name": "法术原理研究资格 II",
+              "description": "开放第 2 个法术原理研究登记。",
+              "effects": [
+                {
+                  "type": "UNLOCK_RESEARCH_SLOT",
+                  "branchKey": "spell_theory",
+                  "slotNumber": 2,
+                  "description": "可登记并开启第 2 个法术原理研究"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "st_36",
+          "title": "秘理专精",
+          "threshold": 36,
+          "order": 3,
+          "minLevel": 6,
+          "description": "前置：学识技能专家。可登记并开启第 3 个法术原理研究。",
+          "rewards": [
+            {
+              "key": "st_36_reward",
+              "name": "法术原理研究资格 III",
+              "description": "前置学识技能专家；开放第 3 个法术原理研究登记。",
+              "effects": [
+                {
+                  "type": "UNLOCK_RESEARCH_SLOT",
+                  "branchKey": "spell_theory",
+                  "slotNumber": 3,
+                  "description": "可登记并开启第 3 个法术原理研究（前置：学识技能专家）"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "st_48",
+          "title": "奥义推演",
+          "threshold": 48,
+          "order": 4,
+          "minLevel": 8,
+          "description": "前置：学识技能专家。可登记并开启第 4 个法术原理研究。",
+          "rewards": [
+            {
+              "key": "st_48_reward",
+              "name": "法术原理研究资格 IV",
+              "description": "开放第 4 个法术原理研究登记。",
+              "effects": [
+                {
+                  "type": "UNLOCK_RESEARCH_SLOT",
+                  "branchKey": "spell_theory",
+                  "slotNumber": 4,
+                  "description": "可登记并开启第 4 个法术原理研究（前置：学识技能专家）"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "st_60",
+          "title": "原理大成",
+          "threshold": 60,
+          "order": 5,
+          "minLevel": 10,
+          "description": "前置：学识技能大师。可登记第 5 个研究；此后新的法术原理研究项目进度需求减半。",
+          "rewards": [
+            {
+              "key": "st_60_reward",
+              "name": "原理研究资格 V 与半价研究",
+              "description": "开放第 5 个法术原理研究，且后续法术原理新项目进度需求减半。",
+              "effects": [
+                {
+                  "type": "UNLOCK_RESEARCH_SLOT",
+                  "branchKey": "spell_theory",
+                  "slotNumber": 5,
+                  "costMultiplier": 0.5,
+                  "description": "法术原理第 5 研究资格，且新项目进度需求降低一半（前置：学识技能大师）"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "spell_technique",
+      "name": "法术技艺",
+      "englishName": "Spell Technique",
+      "category": "academic",
+      "description": "研究施法技巧、超魔类调整、魔法战斗方法及原创专长。",
+      "accentColor": "#3B5998",
+      "icon": "Wand2",
+      "maxProgress": null,
+      "milestoneCap": 60,
+      "sortOrder": 2,
+      "milestones": [
+        {
+          "key": "sk_12",
+          "title": "技艺入门",
+          "threshold": 12,
+          "order": 1,
+          "minLevel": 1,
+          "description": "获得一项相关技能专长；可登记并开启第 1 个法术技艺研究。",
+          "rewards": [
+            {
+              "key": "sk_12_reward",
+              "name": "技艺技能专长与研究资格 I",
+              "description": "获得一项法术技艺相关技能专长，开放第 1 个研究。",
+              "effects": [
+                {
+                  "type": "GRANT_CHOICE",
+                  "choiceGroup": "academic_technique_skill_feat",
+                  "count": 1,
+                  "description": "一项法术技艺相关技能专长"
+                },
+                {
+                  "type": "UNLOCK_RESEARCH_SLOT",
+                  "branchKey": "spell_technique",
+                  "slotNumber": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "sk_24",
+          "title": "构筑初成",
+          "threshold": 24,
+          "order": 2,
+          "minLevel": 2,
+          "description": "获得填入「校园构筑位一」的奖励资格（需角色至少 4 级方可使用构筑位一）；开放第 2 个技艺研究。",
+          "rewards": [
+            {
+              "key": "sk_24_reward",
+              "name": "校园构筑位一资格与研究资格 II",
+              "description": "获得一次填入校园构筑位一的资格（若构筑位已满或无法使用，可改领两项主题技能专长）。",
+              "effects": [
+                {
+                  "type": "QUALIFY_BUILD_SLOT",
+                  "maxSlotTier": 1,
+                  "allowedSlotKeys": ["build_slot_1"],
+                  "theme": "法术技艺",
+                  "fallbackDescription": "若构筑位一已满，改领两项符合法术技艺主题及先决条件的技能专长"
+                },
+                {
+                  "type": "UNLOCK_RESEARCH_SLOT",
+                  "branchKey": "spell_technique",
+                  "slotNumber": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "sk_36",
+          "title": "技法精进",
+          "threshold": 36,
+          "order": 3,
+          "minLevel": 6,
+          "description": "获得填入「校园构筑位二」的奖励资格（最高填入构筑位二）；开放第 3 个技艺研究。",
+          "rewards": [
+            {
+              "key": "sk_36_reward",
+              "name": "校园构筑位二资格与研究资格 III",
+              "description": "获得一次填入校园构筑位二的资格，并开放第 3 个技艺研究。",
+              "effects": [
+                {
+                  "type": "QUALIFY_BUILD_SLOT",
+                  "maxSlotTier": 2,
+                  "allowedSlotKeys": ["build_slot_1", "build_slot_2"],
+                  "theme": "法术技艺",
+                  "fallbackDescription": "若对应构筑位已满，改领两项符合法术技艺主题及先决条件的技能专长"
+                },
+                {
+                  "type": "UNLOCK_RESEARCH_SLOT",
+                  "branchKey": "spell_technique",
+                  "slotNumber": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "sk_48",
+          "title": "备选技艺",
+          "threshold": 48,
+          "order": 4,
+          "minLevel": 8,
+          "description": "取得「备选技艺」，每日准备时可替换一项已安装在校园构筑位一或二的校园技艺专长；开放第 4 个研究。",
+          "rewards": [
+            {
+              "key": "sk_48_reward",
+              "name": "备选技艺与研究资格 IV",
+              "description": "授予「备选技艺」能力，开放第 4 个技艺研究。",
+              "effects": [
+                { "type": "GRANT_ABILITY", "abilityKey": "alternate_technique" },
+                {
+                  "type": "UNLOCK_RESEARCH_SLOT",
+                  "branchKey": "spell_technique",
+                  "slotNumber": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "sk_60",
+          "title": "技艺宗师",
+          "threshold": 60,
+          "order": 5,
+          "minLevel": 10,
+          "description": "获得填入「校园构筑位三」的奖励资格；开放第 5 个研究；后续法术技艺新项目进度需求减半。",
+          "rewards": [
+            {
+              "key": "sk_60_reward",
+              "name": "校园构筑位三资格与半价研究",
+              "description": "获得一次填入校园构筑位三的资格，并使后续法术技艺新项目进度需求减半。",
+              "effects": [
+                {
+                  "type": "QUALIFY_BUILD_SLOT",
+                  "maxSlotTier": 3,
+                  "allowedSlotKeys": ["build_slot_1", "build_slot_2", "build_slot_3"],
+                  "theme": "法术技艺",
+                  "fallbackDescription": "若构筑位已满，改领两项符合法术技艺主题及先决条件的技能专长"
+                },
+                {
+                  "type": "UNLOCK_RESEARCH_SLOT",
+                  "branchKey": "spell_technique",
+                  "slotNumber": 5,
+                  "costMultiplier": 0.5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "spell_craft",
+      "name": "法术工艺",
+      "englishName": "Spell Craft",
+      "category": "academic",
+      "description": "研究原创魔法物品、炼金配方、魔法装置和工艺技术。",
+      "accentColor": "#1F6E78",
+      "icon": "Hammer",
+      "maxProgress": null,
+      "milestoneCap": 60,
+      "sortOrder": 3,
+      "milestones": [
+        {
+          "key": "sc_12",
+          "title": "工艺入门",
+          "threshold": 12,
+          "order": 1,
+          "minLevel": 1,
+          "description": "获得一项合格的制作类技能专长；可登记并开启第 1 个法术工艺研究。",
+          "rewards": [
+            {
+              "key": "sc_12_reward",
+              "name": "制作技能专长与研究资格 I",
+              "description": "获得一项合格制作类技能专长，开放第 1 个工艺研究。",
+              "effects": [
+                {
+                  "type": "GRANT_CHOICE",
+                  "choiceGroup": "crafting_skill_feat",
+                  "count": 1,
+                  "description": "一项合格的制作类技能专长"
+                },
+                {
+                  "type": "UNLOCK_RESEARCH_SLOT",
+                  "branchKey": "spell_craft",
+                  "slotNumber": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "sc_24",
+          "title": "工艺目录 I",
+          "threshold": 24,
+          "order": 2,
+          "minLevel": 2,
+          "description": "解锁法术工艺借用目录（角色 4 级起可借 1 件，上限等级 Lv-1 且 ≤5）；开放第 2 个工艺研究。",
+          "rewards": [
+            {
+              "key": "sc_24_reward",
+              "name": "法术工艺借用目录 I",
+              "description": "解锁法术工艺目录与基础借用资格（最多 1 件，角色 4 级起生效）。",
+              "effects": [
+                {
+                  "type": "GRANT_BORROW_CATALOG",
+                  "catalogKey": "spell_craft_catalog",
+                  "catalogName": "法术工艺目录",
+                  "maxItems": 1,
+                  "maxItemLevelFormula": "min(level - 1, 5)",
+                  "normalCap": 5
+                },
+                { "type": "UNLOCK_RESEARCH_SLOT", "branchKey": "spell_craft", "slotNumber": 2 }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "sc_36",
+          "title": "工艺目录 II",
+          "threshold": 36,
+          "order": 3,
+          "minLevel": 6,
+          "description": "提升法术工艺借用目录等级上限与资格（角色 8 级起至多 2 件，上限 Lv-1 且 ≤9）；开放第 3 个研究。",
+          "rewards": [
+            {
+              "key": "sc_36_reward",
+              "name": "法术工艺借用目录 II",
+              "description": "提升法术工艺目录借用上限至 2 件（不高于 Lv-1 且 ≤9 级）。",
+              "effects": [
+                {
+                  "type": "GRANT_BORROW_CATALOG",
+                  "catalogKey": "spell_craft_catalog",
+                  "catalogName": "法术工艺目录",
+                  "maxItems": 2,
+                  "maxItemLevelFormula": "min(level - 1, 9)",
+                  "normalCap": 9
+                },
+                { "type": "UNLOCK_RESEARCH_SLOT", "branchKey": "spell_craft", "slotNumber": 3 }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "sc_48",
+          "title": "工艺目录 III",
+          "threshold": 48,
+          "order": 4,
+          "minLevel": 8,
+          "description": "再次提升法术工艺借用上限（10 级起至多 1 件达角色等级且 ≤11 级）；开放第 4 个研究。",
+          "rewards": [
+            {
+              "key": "sc_48_reward",
+              "name": "法术工艺借用目录 III",
+              "description": "10 级起允许至多 1 件样机达到角色等级（上限 11 级）。",
+              "effects": [
+                {
+                  "type": "GRANT_BORROW_CATALOG",
+                  "catalogKey": "spell_craft_catalog",
+                  "catalogName": "法术工艺目录",
+                  "maxItems": 2,
+                  "maxItemLevelFormula": "1 item <= min(level, 11), rest <= min(level - 1, 9)",
+                  "highTierItems": 1,
+                  "highTierCap": 11,
+                  "normalCap": 9
+                },
+                { "type": "UNLOCK_RESEARCH_SLOT", "branchKey": "spell_craft", "slotNumber": 4 }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "sc_60",
+          "title": "工艺大成",
+          "threshold": 60,
+          "order": 5,
+          "minLevel": 10,
+          "description": "最高级法术工艺借用资格（12 级起上限 12 级）；开放第 5 个研究；后续工艺新项目进度需求减半。",
+          "rewards": [
+            {
+              "key": "sc_60_reward",
+              "name": "法术工艺借用目录 IV 与半价研究",
+              "description": "12 级起至多 2 件样机最高 12 级（1 件可达角色等级），且后续工艺研究进度减半。",
+              "effects": [
+                {
+                  "type": "GRANT_BORROW_CATALOG",
+                  "catalogKey": "spell_craft_catalog",
+                  "catalogName": "法术工艺目录",
+                  "maxItems": 2,
+                  "maxItemLevelFormula": "1 item <= min(level, 12), rest <= min(level - 1, 12)",
+                  "highTierItems": 1,
+                  "highTierCap": 12,
+                  "normalCap": 12
+                },
+                {
+                  "type": "UNLOCK_RESEARCH_SLOT",
+                  "branchKey": "spell_craft",
+                  "slotNumber": 5,
+                  "costMultiplier": 0.5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "npc_coop_default",
+      "name": "标准 NPC 关系轨道（模板）",
+      "englishName": "Standard Coop Track Template",
+      "category": "social",
+      "description": "玛甘比五阶人际羁绊默认轨道（0～60 点，卷一上限 24、卷二上限 48、卷三起上限 60）。GM 可为任意 NPC 单独定制。",
+      "accentColor": "#B84A32",
+      "icon": "HeartHandshake",
+      "maxProgress": 60,
+      "milestoneCap": 60,
+      "chapterCaps": [
+        { "maxStage": 1, "cap": 24 },
+        { "maxStage": 2, "cap": 48 },
+        { "maxStage": 99, "cap": 60 }
+      ],
+      "sortOrder": 10,
+      "isTemplate": true,
+      "milestones": [
+        {
+          "key": "coop_1",
+          "title": "I：熟识",
+          "subtitle": "20% 羁绊",
+          "threshold": 12,
+          "order": 1,
+          "minLevel": 2,
+          "requiresStoryEventKey": "rank_1_event",
+          "description": "完成个人熟识事件，解锁该 NPC 的基本协力能力。",
+          "rewards": [
+            {
+              "key": "coop_1_reward",
+              "name": "解锁基本协力",
+              "description": "解锁该 NPC 所属协力主题的基本协力（消耗 1 点协力点）。",
+              "effects": [
+                { "type": "SET_FLAG", "flag": "coop_rank_1_unlocked", "value": true },
+                {
+                  "type": "MANUAL_SETTLEMENT",
+                  "title": "基本协力已开放",
+                  "instructions": "该 NPC 的基本协力已可在日常与遭遇中消耗 1 点协力点调用。",
+                  "category": "coop"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "coop_2",
+          "title": "II：亲近",
+          "subtitle": "40% 羁绊",
+          "threshold": 24,
+          "order": 2,
+          "minLevel": 4,
+          "requiresStoryEventKey": "rank_2_event",
+          "description": "完成亲近事件，获得一项符合该 NPC 主题的 Lore 受训（若已受训则改选关联 Lore）。",
+          "rewards": [
+            {
+              "key": "coop_2_reward",
+              "name": "主题学识（Lore）受训",
+              "description": "获得一项符合该 NPC 主题的 Lore 受训。",
+              "effects": [
+                {
+                  "type": "GRANT_CHOICE",
+                  "choiceGroup": "npc_theme_lore",
+                  "count": 1,
+                  "description": "一项符合该 NPC 主题的 Lore 受训（已受训时可改选另一项关联 Lore）"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "coop_3",
+          "title": "III：信任",
+          "subtitle": "60% 羁绊",
+          "threshold": 36,
+          "order": 3,
+          "minLevel": 6,
+          "requiresStoryEventKey": "rank_3_event",
+          "description": "完成关系转折事件，解锁该 NPC 的进阶协力能力。",
+          "rewards": [
+            {
+              "key": "coop_3_reward",
+              "name": "解锁进阶协力",
+              "description": "解锁该 NPC 所属协力主题的进阶协力（消耗 1 点协力点）。",
+              "effects": [
+                { "type": "SET_FLAG", "flag": "coop_rank_3_unlocked", "value": true },
+                {
+                  "type": "MANUAL_SETTLEMENT",
+                  "title": "进阶协力已开放",
+                  "instructions": "该 NPC 的进阶协力已开放，消耗 1 点协力点调用。",
+                  "category": "coop"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "coop_4",
+          "title": "IV：深交",
+          "subtitle": "80% 羁绊",
+          "threshold": 48,
+          "order": 4,
+          "minLevel": 7,
+          "requiresStoryEventKey": "rank_4_event",
+          "description": "完成深度互信事件，获得「默契协力」，每日可调用该 NPC 协力至多 2 次。",
+          "rewards": [
+            {
+              "key": "coop_4_reward",
+              "name": "默契协力",
+              "description": "每日调用该 NPC 协力的次数上限由 1 次提升至 2 次（签名协力每日仍至多 1 次）。",
+              "effects": [
+                { "type": "GRANT_ABILITY", "abilityKey": "tacit_coop" },
+                { "type": "SET_FLAG", "flag": "coop_rank_4_unlocked", "value": true }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "coop_5",
+          "title": "V：羁绊",
+          "subtitle": "100% 满轨",
+          "threshold": 60,
+          "order": 5,
+          "minLevel": 9,
+          "requiresStoryEventKey": "rank_5_event",
+          "description": "完成人物篇章，解锁终局构筑奖励资格（占用校园构筑位，或 9 级起改领两项主题技能专长）；角色达 12 级时同时开放签名协力。",
+          "rewards": [
+            {
+              "key": "coop_5_reward",
+              "name": "终局构筑奖励资格与签名协力资质",
+              "description": "获得一次填入校园构筑位（最高位三）的资格或两项主题技能专长；角色 12 级起可使用该 NPC 的签名协力。",
+              "effects": [
+                {
+                  "type": "QUALIFY_BUILD_SLOT",
+                  "maxSlotTier": 3,
+                  "allowedSlotKeys": ["build_slot_1", "build_slot_2", "build_slot_3"],
+                  "theme": "NPC 羁绊终局",
+                  "fallbackDescription": "若不选构筑位专长，9 级起即可改领两项与 NPC 主题相关且符合先决条件的技能专长"
+                },
+                { "type": "SET_FLAG", "flag": "coop_rank_5_unlocked", "value": true }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "erudition",
+      "name": "博学多闻",
+      "englishName": "Erudition",
+      "category": "extracurricular",
+      "description": "广泛涉猎知识、语言与多学科技能提升（不授予传奇熟练）。",
+      "accentColor": "#266852",
+      "icon": "Library",
+      "maxProgress": 60,
+      "milestoneCap": 60,
+      "sortOrder": 21,
+      "milestones": [
+        {
+          "key": "er_12",
+          "title": "广览群书",
+          "threshold": 12,
+          "order": 1,
+          "minLevel": 2,
+          "description": "一项技能受训，以及一项合格技能专长。",
+          "rewards": [
+            {
+              "key": "er_12_reward",
+              "name": "技能受训与技能专长",
+              "description": "一项技能受训 + 一项合格技能专长。",
+              "effects": [
+                { "type": "GRANT_CHOICE", "choiceGroup": "skill_train", "count": 1, "description": "一项技能受训" },
+                { "type": "GRANT_CHOICE", "choiceGroup": "skill_feat", "count": 1, "description": "一项合格技能专长" }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "er_24",
+          "title": "兼通异语",
+          "threshold": 24,
+          "order": 2,
+          "minLevel": 4,
+          "description": "一次额外技能提升（专家需 3 级、大师需 7 级），以及掌握一门语言。",
+          "rewards": [
+            {
+              "key": "er_24_reward",
+              "name": "技能提升与语言",
+              "description": "一次额外技能提升 + 掌握一门语言。",
+              "effects": [
+                { "type": "GRANT_CHOICE", "choiceGroup": "skill_increase", "count": 1, "description": "一次额外技能提升（上限大师）" },
+                { "type": "GRANT_CHOICE", "choiceGroup": "language", "count": 1, "description": "掌握一门新语言" }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "er_36",
+          "title": "博闻强识",
+          "threshold": 36,
+          "order": 3,
+          "minLevel": 8,
+          "description": "一次额外技能提升，以及一项合格技能专长。",
+          "rewards": [
+            {
+              "key": "er_36_reward",
+              "name": "技能提升与技能专长",
+              "description": "一次额外技能提升 + 一项合格技能专长。",
+              "effects": [
+                { "type": "GRANT_CHOICE", "choiceGroup": "skill_increase", "count": 1, "description": "一次额外技能提升（上限大师）" },
+                { "type": "GRANT_CHOICE", "choiceGroup": "skill_feat", "count": 1, "description": "一项合格技能专长" }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "er_48",
+          "title": "通晓古今",
+          "threshold": 48,
+          "order": 4,
+          "minLevel": 10,
+          "description": "一次额外技能提升，并掌握一门语言。",
+          "rewards": [
+            {
+              "key": "er_48_reward",
+              "name": "技能提升与语言 II",
+              "description": "一次额外技能提升 + 掌握一门语言。",
+              "effects": [
+                { "type": "GRANT_CHOICE", "choiceGroup": "skill_increase", "count": 1, "description": "一次额外技能提升（上限大师）" },
+                { "type": "GRANT_CHOICE", "choiceGroup": "language", "count": 1, "description": "掌握一门新语言" }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "er_60",
+          "title": "硕学鸿儒",
+          "threshold": 60,
+          "order": 5,
+          "minLevel": 12,
+          "description": "一次额外技能提升，以及两项合格技能专长。",
+          "rewards": [
+            {
+              "key": "er_60_reward",
+              "name": "技能提升与双技能专长",
+              "description": "一次额外技能提升 + 两项合格技能专长。",
+              "effects": [
+                { "type": "GRANT_CHOICE", "choiceGroup": "skill_increase", "count": 1, "description": "一次额外技能提升（上限大师）" },
+                { "type": "GRANT_CHOICE", "choiceGroup": "skill_feat", "count": 2, "description": "两项合格技能专长" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "extracurricular_training",
+      "name": "业余训练",
+      "englishName": "Extracurricular Training",
+      "category": "extracurricular",
+      "description": "不限学院专业的通用专长、变体构筑位与受限属性提升训练。",
+      "accentColor": "#2E7D5E",
+      "icon": "Swords",
+      "maxProgress": 60,
+      "milestoneCap": 60,
+      "sortOrder": 22,
+      "milestones": [
+        {
+          "key": "et_12",
+          "title": "基础锻炼",
+          "threshold": 12,
+          "order": 1,
+          "minLevel": 2,
+          "description": "获得一项合格通用专长。",
+          "rewards": [
+            {
+              "key": "et_12_reward",
+              "name": "通用专长 I",
+              "description": "获得一项合格通用专长。",
+              "effects": [
+                { "type": "GRANT_CHOICE", "choiceGroup": "general_feat", "count": 1, "description": "一项合格通用专长" }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "et_24",
+          "title": "跨系变体 I",
+          "threshold": 24,
+          "order": 2,
+          "minLevel": 4,
+          "description": "获得一次填入「校园构筑位一」的奖励资格。",
+          "rewards": [
+            {
+              "key": "et_24_reward",
+              "name": "校园构筑位一资格",
+              "description": "可填入任意合法专长或变体专长至校园构筑位一。",
+              "effects": [
+                {
+                  "type": "QUALIFY_BUILD_SLOT",
+                  "maxSlotTier": 1,
+                  "allowedSlotKeys": ["build_slot_1"],
+                  "theme": "业余训练",
+                  "fallbackDescription": "若构筑位一已满，改领两项合格技能专长"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "et_36",
+          "title": "跨系变体 II",
+          "threshold": 36,
+          "order": 3,
+          "minLevel": 8,
+          "description": "获得一次填入「校园构筑位二」的奖励资格。",
+          "rewards": [
+            {
+              "key": "et_36_reward",
+              "name": "校园构筑位二资格",
+              "description": "获得一次填入校园构筑位二的资格。",
+              "effects": [
+                {
+                  "type": "QUALIFY_BUILD_SLOT",
+                  "maxSlotTier": 2,
+                  "allowedSlotKeys": ["build_slot_1", "build_slot_2"],
+                  "theme": "业余训练",
+                  "fallbackDescription": "若对应构筑位已满，改领两项合格技能专长"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "et_48",
+          "title": "体能通达",
+          "threshold": 48,
+          "order": 4,
+          "minLevel": 10,
+          "description": "获得一项符合先决条件的通用专长。",
+          "rewards": [
+            {
+              "key": "et_48_reward",
+              "name": "通用专长 II",
+              "description": "获得一项符合先决条件的通用专长。",
+              "effects": [
+                { "type": "GRANT_CHOICE", "choiceGroup": "general_feat", "count": 1, "description": "一项符合先决条件的通用专长" }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "et_60",
+          "title": "登峰造极",
+          "threshold": 60,
+          "order": 5,
+          "minLevel": 12,
+          "description": "获得填入「校园构筑位三」的奖励资格，也可改选一次受限属性提升（占用构筑位三，全战役限一次，原修正值 ≤+3）。",
+          "rewards": [
+            {
+              "key": "et_60_reward",
+              "name": "校园构筑位三资格 / 受限属性提升",
+              "description": "填入校园构筑位三，或改选一次受限永久属性提升（占用位三，最高提升至 +4）。",
+              "effects": [
+                {
+                  "type": "QUALIFY_BUILD_SLOT",
+                  "maxSlotTier": 3,
+                  "allowedSlotKeys": ["build_slot_1", "build_slot_2", "build_slot_3"],
+                  "theme": "业余训练",
+                  "allowsAttributeBoost": true,
+                  "fallbackDescription": "可选受限属性提升（占用构筑位三）或两项合格技能专长"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "alchemical_artisan",
+      "name": "炼金工匠",
+      "englishName": "Alchemical Artisan",
+      "category": "extracurricular",
+      "description": "掌握常见炼金消耗品配方，于每日准备制备临时炼金供给（物品等级 ≤ Lv-2，最低 1 级，各档不叠加）。",
+      "accentColor": "#3D7A47",
+      "icon": "FlaskConical",
+      "maxProgress": 60,
+      "milestoneCap": 60,
+      "sortOrder": 23,
+      "milestones": [
+        {
+          "key": "aa_12",
+          "title": "炼金初成",
+          "threshold": 12,
+          "order": 1,
+          "minLevel": 2,
+          "description": "获得 Alchemical Crafting 或合格炼金技能专长；登记 4 种配方，每日制备 2 件。",
+          "rewards": [
+            {
+              "key": "aa_12_reward",
+              "name": "炼金配方 4 种 · 每日 2 件",
+              "description": "获得炼金专长，开放 4 种炼金配方，每日制备 2 件。",
+              "effects": [
+                { "type": "GRANT_CHOICE", "choiceGroup": "alchemy_feat", "count": 1, "description": "Alchemical Crafting 或合格炼金技能专长" },
+                { "type": "MODIFY_RESOURCE", "resourceKey": "alchemical_daily_supply", "setMax": 2, "mode": "max_of" },
+                { "type": "SET_FLAG", "flag": "alchemy_formula_slots", "value": 4 }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "aa_24",
+          "title": "药剂扩充",
+          "threshold": 24,
+          "order": 2,
+          "minLevel": 4,
+          "description": "配方目录扩大到 6 种，每日制备 3 件（与已有高级炼金供给重复可改选炼金技能专长）。",
+          "rewards": [
+            {
+              "key": "aa_24_reward",
+              "name": "炼金配方 6 种 · 每日 3 件",
+              "description": "配方目录 6 种，每日制备上限提至 3 件。",
+              "effects": [
+                { "type": "MODIFY_RESOURCE", "resourceKey": "alchemical_daily_supply", "setMax": 3, "mode": "max_of" },
+                { "type": "SET_FLAG", "flag": "alchemy_formula_slots", "value": 6 }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "aa_36",
+          "title": "精炼调配",
+          "threshold": 36,
+          "order": 3,
+          "minLevel": 8,
+          "description": "配方目录扩大到 8 种，每日制备 4 件。",
+          "rewards": [
+            {
+              "key": "aa_36_reward",
+              "name": "炼金配方 8 种 · 每日 4 件",
+              "description": "配方目录 8 种，每日制备上限提至 4 件。",
+              "effects": [
+                { "type": "MODIFY_RESOURCE", "resourceKey": "alchemical_daily_supply", "setMax": 4, "mode": "max_of" },
+                { "type": "SET_FLAG", "flag": "alchemy_formula_slots", "value": 8 }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "aa_48",
+          "title": "高阶合剂",
+          "threshold": 48,
+          "order": 4,
+          "minLevel": 10,
+          "description": "配方目录扩大到 9 种，每日制备 5 件。",
+          "rewards": [
+            {
+              "key": "aa_48_reward",
+              "name": "炼金配方 9 种 · 每日 5 件",
+              "description": "配方目录 9 种，每日制备上限提至 5 件。",
+              "effects": [
+                { "type": "MODIFY_RESOURCE", "resourceKey": "alchemical_daily_supply", "setMax": 5, "mode": "max_of" },
+                { "type": "SET_FLAG", "flag": "alchemy_formula_slots", "value": 9 }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "aa_60",
+          "title": "炼金大师",
+          "threshold": 60,
+          "order": 5,
+          "minLevel": 12,
+          "description": "配方目录扩大到 10 种，每日制备 6 件（若已有高级炼金供给，可改选其每日数量 +1，全系统限一次）。",
+          "rewards": [
+            {
+              "key": "aa_60_reward",
+              "name": "炼金配方 10 种 · 每日 6 件",
+              "description": "配方目录 10 种，每日制备上限提至 6 件。",
+              "effects": [
+                { "type": "MODIFY_RESOURCE", "resourceKey": "alchemical_daily_supply", "setMax": 6, "mode": "max_of" },
+                { "type": "SET_FLAG", "flag": "alchemy_formula_slots", "value": 10 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "implement_artisan",
+      "name": "用具工匠",
+      "englishName": "Implement Artisan",
+      "category": "extracurricular",
+      "description": "专注武器配置、属性符文调校、魔杖、法杖及持用工具的借用目录与法杖调校。",
+      "accentColor": "#2A6B5C",
+      "icon": "Wrench",
+      "maxProgress": 60,
+      "milestoneCap": 60,
+      "sortOrder": 24,
+      "milestones": [
+        {
+          "key": "ia_12",
+          "title": "工坊手艺",
+          "threshold": 12,
+          "order": 1,
+          "minLevel": 2,
+          "description": "一项制作相关技能专长。",
+          "rewards": [
+            {
+              "key": "ia_12_reward",
+              "name": "制作技能专长 I",
+              "description": "获得一项制作相关技能专长。",
+              "effects": [
+                { "type": "GRANT_CHOICE", "choiceGroup": "crafting_skill_feat", "count": 1, "description": "一项制作相关技能专长" }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "ia_24",
+          "title": "用具目录 I",
+          "threshold": 24,
+          "order": 2,
+          "minLevel": 4,
+          "description": "开放用具借用目录（可借 1 件，上限 Lv-1 且 ≤5 级）。",
+          "rewards": [
+            {
+              "key": "ia_24_reward",
+              "name": "用具借用目录 I",
+              "description": "开放用具借用目录，获得基础借用资格。",
+              "effects": [
+                {
+                  "type": "GRANT_BORROW_CATALOG",
+                  "catalogKey": "implement_catalog",
+                  "catalogName": "用具借用目录",
+                  "maxItems": 1,
+                  "maxItemLevelFormula": "min(level - 1, 5)",
+                  "normalCap": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "ia_36",
+          "title": "用具目录 II",
+          "threshold": 36,
+          "order": 3,
+          "minLevel": 8,
+          "description": "提升用具借用等级及资格（至多 2 件，上限 Lv-1 且 ≤9），并获得一项制作技能专长。",
+          "rewards": [
+            {
+              "key": "ia_36_reward",
+              "name": "用具借用目录 II 与制作专长",
+              "description": "升级用具借用资格并获得一项制作技能专长。",
+              "effects": [
+                {
+                  "type": "GRANT_BORROW_CATALOG",
+                  "catalogKey": "implement_catalog",
+                  "catalogName": "用具借用目录",
+                  "maxItems": 2,
+                  "maxItemLevelFormula": "min(level - 1, 9)",
+                  "normalCap": 9
+                },
+                { "type": "GRANT_CHOICE", "choiceGroup": "crafting_skill_feat", "count": 1, "description": "一项制作技能专长" }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "ia_48",
+          "title": "用具目录 III",
+          "threshold": 48,
+          "order": 4,
+          "minLevel": 10,
+          "description": "再次提升用具借用上限（1 件可达角色等级且 ≤11 级），并获得一次 Crafting 技能提升。",
+          "rewards": [
+            {
+              "key": "ia_48_reward",
+              "name": "用具借用目录 III 与工艺提升",
+              "description": "升级用具借用资格并获得 Crafting 技能提升（无法提升则改选制作技能专长）。",
+              "effects": [
+                {
+                  "type": "GRANT_BORROW_CATALOG",
+                  "catalogKey": "implement_catalog",
+                  "catalogName": "用具借用目录",
+                  "maxItems": 2,
+                  "maxItemLevelFormula": "1 item <= min(level, 11), rest <= min(level - 1, 9)",
+                  "highTierItems": 1,
+                  "highTierCap": 11,
+                  "normalCap": 9
+                },
+                { "type": "GRANT_CHOICE", "choiceGroup": "crafting_increase", "count": 1, "description": "Crafting 技能提升（无法继续提升则改选合格制作技能专长）" }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "ia_60",
+          "title": "法杖调校",
+          "threshold": 60,
+          "order": 5,
+          "minLevel": 12,
+          "description": "最高级用具借用资格（上限 12 级），并取得「法杖调校」（不满足条件可改选两项制作技能专长）。",
+          "rewards": [
+            {
+              "key": "ia_60_reward",
+              "name": "用具目录 IV 与法杖调校",
+              "description": "升级借用目录至 12 级上限，并授予「法杖调校」能力。",
+              "effects": [
+                {
+                  "type": "GRANT_BORROW_CATALOG",
+                  "catalogKey": "implement_catalog",
+                  "catalogName": "用具借用目录",
+                  "maxItems": 2,
+                  "maxItemLevelFormula": "1 item <= min(level, 12), rest <= min(level - 1, 12)",
+                  "highTierItems": 1,
+                  "highTierCap": 12,
+                  "normalCap": 12
+                },
+                { "type": "GRANT_ABILITY", "abilityKey": "staff_tuning" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "gear_artisan",
+      "name": "装备工匠",
+      "englishName": "Gear Artisan",
+      "category": "extracurricular",
+      "description": "专注防护装备、衣物、鞋靴、饰品及探索器具的借用目录与定制改装。",
+      "accentColor": "#356B5E",
+      "icon": "Shield",
+      "maxProgress": 60,
+      "milestoneCap": 60,
+      "sortOrder": 25,
+      "milestones": [
+        {
+          "key": "ga_12",
+          "title": "装具养护",
+          "threshold": 12,
+          "order": 1,
+          "minLevel": 2,
+          "description": "一项制作或装备使用相关技能专长。",
+          "rewards": [
+            {
+              "key": "ga_12_reward",
+              "name": "装备相关技能专长 I",
+              "description": "获得一项制作或装备使用相关技能专长。",
+              "effects": [
+                { "type": "GRANT_CHOICE", "choiceGroup": "gear_skill_feat", "count": 1, "description": "一项制作或装备使用相关技能专长" }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "ga_24",
+          "title": "装备目录 I",
+          "threshold": 24,
+          "order": 2,
+          "minLevel": 4,
+          "description": "开放装备借用目录（可借 1 件，上限 Lv-1 且 ≤5 级）。",
+          "rewards": [
+            {
+              "key": "ga_24_reward",
+              "name": "装备借用目录 I",
+              "description": "开放装备借用目录，获得基础借用资格。",
+              "effects": [
+                {
+                  "type": "GRANT_BORROW_CATALOG",
+                  "catalogKey": "gear_catalog",
+                  "catalogName": "装备借用目录",
+                  "maxItems": 1,
+                  "maxItemLevelFormula": "min(level - 1, 5)",
+                  "normalCap": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "ga_36",
+          "title": "装备目录 II",
+          "threshold": 36,
+          "order": 3,
+          "minLevel": 8,
+          "description": "提升装备借用上限（至多 2 件，上限 Lv-1 且 ≤9），额外提升一次 Crafting 或装备相关技能。",
+          "rewards": [
+            {
+              "key": "ga_36_reward",
+              "name": "装备借用目录 II 与技能提升",
+              "description": "升级装备借用资格并提升一次 Crafting 或装备使用技能。",
+              "effects": [
+                {
+                  "type": "GRANT_BORROW_CATALOG",
+                  "catalogKey": "gear_catalog",
+                  "catalogName": "装备借用目录",
+                  "maxItems": 2,
+                  "maxItemLevelFormula": "min(level - 1, 9)",
+                  "normalCap": 9
+                },
+                { "type": "GRANT_CHOICE", "choiceGroup": "gear_skill_increase", "count": 1, "description": "Crafting 或相关装备使用技能提升" }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "ga_48",
+          "title": "装备目录 III",
+          "threshold": 48,
+          "order": 4,
+          "minLevel": 10,
+          "description": "再次提升装备借用上限（1 件可达角色等级且 ≤11 级），并获得一项装备相关技能专长。",
+          "rewards": [
+            {
+              "key": "ga_48_reward",
+              "name": "装备借用目录 III 与技能专长",
+              "description": "升级装备借用资格并获得一项装备相关技能专长。",
+              "effects": [
+                {
+                  "type": "GRANT_BORROW_CATALOG",
+                  "catalogKey": "gear_catalog",
+                  "catalogName": "装备借用目录",
+                  "maxItems": 2,
+                  "maxItemLevelFormula": "1 item <= min(level, 11), rest <= min(level - 1, 9)",
+                  "highTierItems": 1,
+                  "highTierCap": 11,
+                  "normalCap": 9
+                },
+                { "type": "GRANT_CHOICE", "choiceGroup": "gear_skill_feat", "count": 1, "description": "一项制作或装备使用相关技能专长" }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "ga_60",
+          "title": "装备大师",
+          "threshold": 60,
+          "order": 5,
+          "minLevel": 12,
+          "description": "最高级装备借用资格（上限 12 级），获得一项合格通用专长，并可在每日准备调整一件探索设备的外观与携带方式。",
+          "rewards": [
+            {
+              "key": "ga_60_reward",
+              "name": "装备目录 IV 与通用专长",
+              "description": "升级借用目录至 12 级上限，获得通用专长与探索器具携带外观调整。",
+              "effects": [
+                {
+                  "type": "GRANT_BORROW_CATALOG",
+                  "catalogKey": "gear_catalog",
+                  "catalogName": "装备借用目录",
+                  "maxItems": 2,
+                  "maxItemLevelFormula": "1 item <= min(level, 12), rest <= min(level - 1, 12)",
+                  "highTierItems": 1,
+                  "highTierCap": 12,
+                  "normalCap": 12
+                },
+                { "type": "GRANT_CHOICE", "choiceGroup": "general_feat", "count": 1, "description": "一项合格通用专长" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "medical_care",
+      "name": "医疗护理",
+      "englishName": "Medical Care",
+      "category": "extracurricular",
+      "description": "精研战地急救与医护技术，解锁「急救精修」与「持续救护」。",
+      "accentColor": "#2D7A68",
+      "icon": "HeartPulse",
+      "maxProgress": 60,
+      "milestoneCap": 60,
+      "sortOrder": 26,
+      "milestones": [
+        {
+          "key": "mc_12",
+          "title": "战地入门",
+          "threshold": 12,
+          "order": 1,
+          "minLevel": 2,
+          "description": "Medicine 受训，以及 Battle Medicine（已有则改选其他合格医疗技能专长）。",
+          "rewards": [
+            {
+              "key": "mc_12_reward",
+              "name": "医疗受训与战地医疗",
+              "description": "Medicine 受训 + Battle Medicine（或替代医疗技能专长）。",
+              "effects": [
+                { "type": "GRANT_CHOICE", "choiceGroup": "medicine_start", "count": 1, "description": "Medicine 受训与 Battle Medicine" }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "mc_24",
+          "title": "临床进阶",
+          "threshold": 24,
+          "order": 2,
+          "minLevel": 4,
+          "description": "一次 Medicine 技能提升（无法提升时改选一项医疗技能专长）。",
+          "rewards": [
+            {
+              "key": "mc_24_reward",
+              "name": "Medicine 技能提升",
+              "description": "一次 Medicine 技能提升。",
+              "effects": [
+                { "type": "GRANT_CHOICE", "choiceGroup": "medicine_increase", "count": 1, "description": "Medicine 技能提升（或医疗技能专长）" }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "mc_36",
+          "title": "专科医护",
+          "threshold": 36,
+          "order": 3,
+          "minLevel": 8,
+          "description": "两项合格医疗技能专长。",
+          "rewards": [
+            {
+              "key": "mc_36_reward",
+              "name": "双医疗技能专长",
+              "description": "获得两项合格医疗技能专长。",
+              "effects": [
+                { "type": "GRANT_CHOICE", "choiceGroup": "medicine_feat", "count": 2, "description": "两项合格医疗技能专长" }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "mc_48",
+          "title": "急救精修",
+          "threshold": 48,
+          "order": 4,
+          "minLevel": 10,
+          "description": "取得「急救精修」，每天 1 次。",
+          "rewards": [
+            {
+              "key": "mc_48_reward",
+              "name": "急救精修（1/日）",
+              "description": "获得「急救精修」能力，每日 1 次额外恢复 2d8 生命值。",
+              "effects": [
+                { "type": "GRANT_ABILITY", "abilityKey": "refined_first_aid" },
+                { "type": "CREATE_RESOURCE_POOL", "resourceKey": "ability_refined_first_aid", "name": "急救精修", "max": 1, "recoveryTrigger": "daily_prep" }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "mc_60",
+          "title": "持续救护",
+          "threshold": 60,
+          "order": 5,
+          "minLevel": 12,
+          "description": "取得「持续救护」，每天 2 次。",
+          "rewards": [
+            {
+              "key": "mc_60_reward",
+              "name": "持续救护（2/日）",
+              "description": "获得「持续救护」能力，每日 2 次突破单日战地医疗暂时免疫。",
+              "effects": [
+                { "type": "GRANT_ABILITY", "abilityKey": "sustained_care" },
+                { "type": "CREATE_RESOURCE_POOL", "resourceKey": "ability_sustained_care", "name": "持续救护", "max": 2, "recoveryTrigger": "daily_prep" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "mental_discipline",
+      "name": "心灵修习",
+      "englishName": "Mental Discipline",
+      "category": "extracurricular",
+      "description": "锤炼心智防线以对抗精神效果，解锁「稳住心神」与「重新定心」。",
+      "accentColor": "#5A4B81",
+      "icon": "Brain",
+      "maxProgress": 60,
+      "milestoneCap": 60,
+      "sortOrder": 27,
+      "milestones": [
+        {
+          "key": "md_12",
+          "title": "静心冥想",
+          "threshold": 12,
+          "order": 1,
+          "minLevel": 2,
+          "description": "一次 Religion 或 Occultism 技能提升，或一项相关技能专长。",
+          "rewards": [
+            {
+              "key": "md_12_reward",
+              "name": "宗教/神秘提升或专长",
+              "description": "一次 Religion/Occultism 技能提升或相关技能专长。",
+              "effects": [
+                { "type": "GRANT_CHOICE", "choiceGroup": "mental_skill", "count": 1, "description": "Religion/Occultism 技能提升或相关技能专长" }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "md_24",
+          "title": "稳住心神 I",
+          "threshold": 24,
+          "order": 2,
+          "minLevel": 4,
+          "description": "取得「稳住心神」，每天 1 次（对抗 mental 豁免 +1 状态加值）。",
+          "rewards": [
+            {
+              "key": "md_24_reward",
+              "name": "稳住心神（1/日）",
+              "description": "获得「稳住心神」反应能力，每天 1 次。",
+              "effects": [
+                { "type": "GRANT_ABILITY", "abilityKey": "steady_mind" },
+                { "type": "CREATE_RESOURCE_POOL", "resourceKey": "ability_steady_mind", "name": "稳住心神", "max": 1, "recoveryTrigger": "daily_prep" }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "md_36",
+          "title": "稳住心神 II",
+          "threshold": 36,
+          "order": 3,
+          "minLevel": 8,
+          "description": "获得一项相关技能专长；「稳住心神」提高至每天 2 次。",
+          "rewards": [
+            {
+              "key": "md_36_reward",
+              "name": "技能专长与稳住心神（2/日）",
+              "description": "获得相关技能专长并将「稳住心神」提升至每天 2 次。",
+              "effects": [
+                { "type": "GRANT_CHOICE", "choiceGroup": "mental_feat", "count": 1, "description": "一项相关技能专长" },
+                { "type": "MODIFY_RESOURCE", "resourceKey": "ability_steady_mind", "setMax": 2, "mode": "max_of" }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "md_48",
+          "title": "心如明镜",
+          "threshold": 48,
+          "order": 4,
+          "minLevel": 10,
+          "description": "「稳住心神」的状态加值提高至 +2，每天仍可使用 2 次。",
+          "rewards": [
+            {
+              "key": "md_48_reward",
+              "name": "稳住心神强化（+2）",
+              "description": "「稳住心神」状态加值提高至 +2。",
+              "effects": [
+                { "type": "SET_FLAG", "flag": "steady_mind_bonus_2", "value": true }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "md_60",
+          "title": "重新定心",
+          "threshold": 60,
+          "order": 5,
+          "minLevel": 12,
+          "description": "取得「重新定心」，每天 1 次（消耗共享校园重掷额度）。",
+          "rewards": [
+            {
+              "key": "md_60_reward",
+              "name": "重新定心",
+              "description": "获得「重新定心」反应能力，对抗 mental 意志豁免失败时消耗校园重掷额度重掷。",
+              "effects": [
+                { "type": "GRANT_ABILITY", "abilityKey": "recenter_mind" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "tactical_drills",
+      "name": "战术推演",
+      "englishName": "Tactical Drills",
+      "category": "extracurricular",
+      "description": "演练团队协作、先攻配合与战场指令，解锁「步法配合」与「战术指令」。",
+      "accentColor": "#8C5A2B",
+      "icon": "Flag",
+      "maxProgress": 60,
+      "milestoneCap": 60,
+      "sortOrder": 28,
+      "milestones": [
+        {
+          "key": "td_12",
+          "title": "协同基础",
+          "threshold": 12,
+          "order": 1,
+          "minLevel": 2,
+          "description": "一项合格通用专长，或与合作、察觉、先攻有关的技能专长。",
+          "rewards": [
+            {
+              "key": "td_12_reward",
+              "name": "战术相关专长 I",
+              "description": "获得一项通用专长或合作/察觉/先攻技能专长。",
+              "effects": [
+                { "type": "GRANT_CHOICE", "choiceGroup": "tactical_feat", "count": 1, "description": "合格通用专长或合作/察觉/先攻相关技能专长" }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "td_24",
+          "title": "步法配合 I",
+          "threshold": 24,
+          "order": 2,
+          "minLevel": 4,
+          "description": "取得「步法配合」，每天 2 次。",
+          "rewards": [
+            {
+              "key": "td_24_reward",
+              "name": "步法配合（2/日）",
+              "description": "获得「步法配合」能力，每天 2 次准备 Aid 时先 Step 一次。",
+              "effects": [
+                { "type": "GRANT_ABILITY", "abilityKey": "coordinated_step" },
+                { "type": "CREATE_RESOURCE_POOL", "resourceKey": "ability_coordinated_step", "name": "步法配合", "max": 2, "recoveryTrigger": "daily_prep" }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "td_36",
+          "title": "指挥构筑",
+          "threshold": 36,
+          "order": 3,
+          "minLevel": 8,
+          "description": "取得一次主题为协助、指挥或防护的校园构筑奖励资格（最高位二）。",
+          "rewards": [
+            {
+              "key": "td_36_reward",
+              "name": "校园构筑位二资格（协助/指挥/防护）",
+              "description": "获得一次填入校园构筑位二的资格。",
+              "effects": [
+                {
+                  "type": "QUALIFY_BUILD_SLOT",
+                  "maxSlotTier": 2,
+                  "allowedSlotKeys": ["build_slot_1", "build_slot_2"],
+                  "theme": "协助、指挥或防护",
+                  "fallbackDescription": "若构筑位已满，改领两项协助/指挥/防护主题技能专长"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "td_48",
+          "title": "步法配合 II",
+          "threshold": 48,
+          "order": 4,
+          "minLevel": 10,
+          "description": "「步法配合」提高至每天 3 次，并获得一项合作或战术相关技能专长。",
+          "rewards": [
+            {
+              "key": "td_48_reward",
+              "name": "步法配合（3/日）与战术专长",
+              "description": "「步法配合」提升至每日 3 次，并获得合作/战术技能专长。",
+              "effects": [
+                { "type": "MODIFY_RESOURCE", "resourceKey": "ability_coordinated_step", "setMax": 3, "mode": "max_of" },
+                { "type": "GRANT_CHOICE", "choiceGroup": "tactical_skill_feat", "count": 1, "description": "一项合作或战术相关技能专长" }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "td_60",
+          "title": "战术指令",
+          "threshold": 60,
+          "order": 5,
+          "minLevel": 12,
+          "description": "取得「战术指令」，每天 2 次。",
+          "rewards": [
+            {
+              "key": "td_60_reward",
+              "name": "战术指令（2/日）",
+              "description": "获得「战术指令」能力，每天 2 次令盟友以反应 Step 或 Interact。",
+              "effects": [
+                { "type": "GRANT_ABILITY", "abilityKey": "tactical_command" },
+                { "type": "CREATE_RESOURCE_POOL", "resourceKey": "ability_tactical_command", "name": "战术指令", "max": 2, "recoveryTrigger": "daily_prep" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "field_practice",
+      "name": "野外实践",
+      "englishName": "Field Practice",
+      "category": "extracurricular",
+      "description": "适应姆旺吉雨林与多样荒野环境，解锁「环境准备」「地形适应」与「熟悉地势」。",
+      "accentColor": "#427038",
+      "icon": "Trees",
+      "maxProgress": 60,
+      "milestoneCap": 60,
+      "sortOrder": 29,
+      "milestones": [
+        {
+          "key": "fp_12",
+          "title": "荒野求生",
+          "threshold": 12,
+          "order": 1,
+          "minLevel": 2,
+          "description": "Survival 受训，以及一项合格野外技能专长。",
+          "rewards": [
+            {
+              "key": "fp_12_reward",
+              "name": "生存受训与野外专长",
+              "description": "Survival 受训 + 一项合格野外技能专长。",
+              "effects": [
+                { "type": "GRANT_CHOICE", "choiceGroup": "field_start", "count": 1, "description": "Survival 受训与一项合格野外技能专长" }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "fp_24",
+          "title": "林野历练",
+          "threshold": 24,
+          "order": 2,
+          "minLevel": 4,
+          "description": "一次用于 Survival、Nature 或 Athletics 的技能提升。",
+          "rewards": [
+            {
+              "key": "fp_24_reward",
+              "name": "野外技能提升",
+              "description": "Survival / Nature / Athletics 三选一技能提升。",
+              "effects": [
+                { "type": "GRANT_CHOICE", "choiceGroup": "field_skill_increase", "count": 1, "description": "Survival、Nature 或 Athletics 技能提升" }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "fp_36",
+          "title": "环境准备",
+          "threshold": 36,
+          "order": 3,
+          "minLevel": 8,
+          "description": "一项相关技能专长，以及「环境准备」。",
+          "rewards": [
+            {
+              "key": "fp_36_reward",
+              "name": "野外专长与环境准备",
+              "description": "获得相关技能专长，并授予「环境准备」。",
+              "effects": [
+                { "type": "GRANT_CHOICE", "choiceGroup": "field_feat", "count": 1, "description": "一项野外相关技能专长" },
+                { "type": "GRANT_ABILITY", "abilityKey": "environmental_prep" }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "fp_48",
+          "title": "地形适应",
+          "threshold": 48,
+          "order": 4,
+          "minLevel": 10,
+          "description": "取得「地形适应」，加强旅途中的团队移动。",
+          "rewards": [
+            {
+              "key": "fp_48_reward",
+              "name": "地形适应",
+              "description": "获得「地形适应」，每日准备选定一种地形忽略旅途普通非魔法困难地形。",
+              "effects": [
+                { "type": "GRANT_ABILITY", "abilityKey": "terrain_adaptation" }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "fp_60",
+          "title": "熟悉地势",
+          "threshold": 60,
+          "order": 5,
+          "minLevel": 12,
+          "description": "取得「熟悉地势」，每天 1 次。",
+          "rewards": [
+            {
+              "key": "fp_60_reward",
+              "name": "熟悉地势（1/日）",
+              "description": "获得「熟悉地势」能力，每日 1 次。",
+              "effects": [
+                { "type": "GRANT_ABILITY", "abilityKey": "familiar_ground" },
+                { "type": "CREATE_RESOURCE_POOL", "resourceKey": "ability_familiar_ground", "name": "熟悉地势", "max": 1, "recoveryTrigger": "daily_prep" }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "derivedMetrics": [
+    {
+      "key": "total_academic",
+      "name": "总学业值",
+      "description": "法术原理、法术技艺与法术工艺三项专业累计进度之和。",
+      "displayUnit": "点",
+      "formula": {
+        "type": "SUM_TRACKS",
+        "trackKeys": ["spell_theory", "spell_technique", "spell_craft"]
+      },
+      "milestones": [
+        {
+          "key": "rank_initiate",
+          "title": "入门生",
+          "subtitle": "Initiate",
+          "threshold": 0,
+          "order": 1,
+          "minLevel": 1,
+          "description": "玛甘比学院新进学员资格。",
+          "rewards": [
+            {
+              "key": "rank_initiate_reward",
+              "name": "入门生身份",
+              "description": "获得玛甘比入门生学术身份。",
+              "effects": [{ "type": "SET_FLAG", "flag": "academic_rank", "value": "Initiate" }]
+            }
+          ]
+        },
+        {
+          "key": "rank_attendant",
+          "title": "助研生",
+          "subtitle": "Attendant",
+          "threshold": 24,
+          "order": 2,
+          "minLevel": 3,
+          "requiresApproval": true,
+          "description": "总学业值 ≥ 24、角色至少 3 级，并完成对应资格场景、展示或答辩。",
+          "rewards": [
+            {
+              "key": "rank_attendant_reward",
+              "name": "助研生晋升",
+              "description": "晋升助研生，解锁对应研究与设施资格。",
+              "effects": [{ "type": "SET_FLAG", "flag": "academic_rank", "value": "Attendant" }]
+            }
+          ]
+        },
+        {
+          "key": "rank_conversant",
+          "title": "上级生",
+          "subtitle": "Conversant",
+          "threshold": 60,
+          "order": 3,
+          "minLevel": 6,
+          "requiresApproval": true,
+          "description": "总学业值 ≥ 60、角色至少 6 级，并完成对应资格场景或答辩。",
+          "rewards": [
+            {
+              "key": "rank_conversant_reward",
+              "name": "上级生晋升",
+              "description": "晋升上级生，获得高阶研究与教学辅助身份。",
+              "effects": [{ "type": "SET_FLAG", "flag": "academic_rank", "value": "Conversant" }]
+            }
+          ]
+        },
+        {
+          "key": "rank_lorespeaker",
+          "title": "讲师",
+          "subtitle": "Lore-speaker",
+          "threshold": 108,
+          "order": 4,
+          "minLevel": 9,
+          "requiresApproval": true,
+          "description": "总学业值 ≥ 108、角色至少 9 级，并完成对应资格场景或答辩。",
+          "rewards": [
+            {
+              "key": "rank_lorespeaker_reward",
+              "name": "讲师晋升",
+              "description": "晋升玛甘比讲师，拥有授课与高阶课题资格。",
+              "effects": [{ "type": "SET_FLAG", "flag": "academic_rank", "value": "Lore-speaker" }]
+            }
+          ]
+        },
+        {
+          "key": "rank_learned_one",
+          "title": "博学士",
+          "subtitle": "Learned One",
+          "threshold": 156,
+          "order": 5,
+          "minLevel": 12,
+          "requiresApproval": true,
+          "description": "总学业值 ≥ 156、角色至少 12 级，并完成对应资格答辩。本战役学术荣誉称号。",
+          "rewards": [
+            {
+              "key": "rank_learned_one_reward",
+              "name": "博学士晋升",
+              "description": "获颁玛甘比博学士学术称号。",
+              "effects": [{ "type": "SET_FLAG", "flag": "academic_rank", "value": "Learned One" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "academic_rank_tier",
+      "name": "学术阶级",
+      "description": "依据总学业值与角色等级对应的学术阶级档位。",
+      "formula": {
+        "type": "THRESHOLD_TABLE",
+        "sourceMetric": "total_academic",
+        "tiers": [
+          { "min": 0, "value": 1, "label": "入门生", "englishLabel": "Initiate", "minLevel": 1 },
+          { "min": 24, "value": 2, "label": "助研生", "englishLabel": "Attendant", "minLevel": 3 },
+          { "min": 60, "value": 3, "label": "上级生", "englishLabel": "Conversant", "minLevel": 6 },
+          { "min": 108, "value": 4, "label": "讲师", "englishLabel": "Lore-speaker", "minLevel": 9 },
+          { "min": 156, "value": 5, "label": "博学士", "englishLabel": "Learned One", "minLevel": 12 }
+        ]
+      }
+    },
+    {
+      "key": "social_network_s",
+      "name": "人际网络总值 S",
+      "description": "该角色与所有 NPC 已合法投入的关系进度之和。",
+      "displayUnit": "点",
+      "formula": {
+        "type": "SUM_TRACKS",
+        "category": "social"
+      }
+    },
+    {
+      "key": "coop_points_max",
+      "name": "每日协力点上限",
+      "description": "依据人际网络总值 S 决定每日协力点上限与基本协力强化阶位。",
+      "displayUnit": "点",
+      "formula": {
+        "type": "THRESHOLD_TABLE",
+        "sourceMetric": "social_network_s",
+        "tiers": [
+          { "min": 0, "max": 11, "value": 0, "label": "未开启", "description": "尚不能使用协力点。" },
+          { "min": 12, "max": 35, "value": 1, "label": "初联网络", "description": "每日 1 点协力点，可使用已解锁基本协力。" },
+          { "min": 36, "max": 71, "value": 2, "label": "强化 I 开放", "description": "每日 2 点，所有已解锁基本协力开放强化 I。", "unlocksFlags": ["coop_enhance_1"] },
+          { "min": 72, "max": 119, "value": 3, "label": "广结善缘", "description": "每日 3 点，可使用更多已解锁协力。", "unlocksFlags": ["coop_enhance_1"] },
+          { "min": 120, "max": 179, "value": 4, "label": "强化 II 开放", "description": "每日 4 点，所有已解锁基本协力开放强化 II。", "unlocksFlags": ["coop_enhance_1", "coop_enhance_2"] },
+          { "min": 180, "max": null, "value": 5, "label": "全院共鸣", "description": "每日 5 点（最高上限），开放强化 II。", "unlocksFlags": ["coop_enhance_1", "coop_enhance_2"] }
+        ]
+      }
+    }
+  ],
+  "resources": [
+    {
+      "key": "coop_points",
+      "name": "人际协力点",
+      "description": "每日准备时按人际网络总值 S 恢复至当前上限。基本/进阶耗 1 点，强化 I/II 及签名耗 2 点。",
+      "baseMax": 0,
+      "dynamicMaxMetric": "coop_points_max",
+      "recoveryTrigger": "daily_prep",
+      "icon": "Sparkles"
+    },
+    {
+      "key": "campus_reroll",
+      "name": "校园重掷额度",
+      "description": "每日共享 1 次校园重掷额度（心灵修习「重新定心」与 F 类签名协力「再试一次」共用）。",
+      "baseMax": 1,
+      "recoveryTrigger": "daily_prep",
+      "sharedGroup": "reroll",
+      "icon": "RotateCcw"
+    },
+    {
+      "key": "campus_borrow_slots",
+      "name": "校园借用槽",
+      "description": "法术工艺、用具工匠与装备工匠共用，最高 2 件，每日准备时登记调整。",
+      "baseMax": 0,
+      "recoveryTrigger": "daily_prep",
+      "sharedGroup": "borrow",
+      "icon": "Package"
+    },
+    {
+      "key": "alchemical_daily_supply",
+      "name": "炼金每日制备",
+      "description": "炼金工匠每日准备制备的临时消耗品件数（采用最高解锁档，不叠加）。",
+      "baseMax": 0,
+      "recoveryTrigger": "daily_prep",
+      "icon": "FlaskConical"
+    }
+  ],
+  "abilities": [
+    {
+      "key": "coop_a_basic",
+      "name": "课前提纲",
+      "category": "coop",
+      "theme": "A",
+      "tier": "basic",
+      "actionCost": "10 分钟准备",
+      "description": "使你接下来 1 小时内一次 Recall Knowledge 或 Identify Magic 检定获得 +1 情境加值。",
+      "enhancedTier1Desc": "强化 I（2 协力点，S ≥ 36）：可用于两次不同检定。",
+      "enhancedTier2Desc": "强化 II（2 协力点，S ≥ 120）：保留两次使用，改为 +2 情境加值。",
+      "resourceCosts": [{ "resourceKey": "coop_points", "amount": 1, "variant": "standard" }],
+      "enhancedResourceCosts": [{ "resourceKey": "coop_points", "amount": 2, "variant": "enhanced" }],
+      "perNpcDailyGroup": true,
+      "tags": ["A 类：考证与研究", "基本协力"]
+    },
+    {
+      "key": "coop_a_advanced",
+      "name": "换个解释",
+      "category": "coop",
+      "theme": "A",
+      "tier": "advanced",
+      "actionCost": "同原检定",
+      "description": "即使此前的 Identify Magic 失败暂时阻止你重试，也可以对同一物品或可研究魔法效果再尝试一次。",
+      "resourceCosts": [{ "resourceKey": "coop_points", "amount": 1 }],
+      "perNpcDailyGroup": true,
+      "tags": ["A 类：考证与研究", "进阶协力"]
+    },
+    {
+      "key": "coop_a_signature",
+      "name": "导师留题",
+      "category": "coop",
+      "theme": "A",
+      "tier": "signature",
+      "actionCost": "同所选法术",
+      "description": "从该 NPC 预先登记的三个常见、最高 3 环法术中选择一个，按你的校园施法能力施放。",
+      "condition": { "op": "LEVEL_GTE", "value": 12 },
+      "resourceCosts": [{ "resourceKey": "coop_points", "amount": 2 }],
+      "perNpcDailyGroup": true,
+      "isSignaturePerNpc": true,
+      "tags": ["A 类：考证与研究", "签名协力", "需 Lv.12"]
+    },
+    {
+      "key": "coop_b_basic",
+      "name": "检修手记",
+      "category": "coop",
+      "theme": "B",
+      "tier": "basic",
+      "actionCost": "10 分钟准备",
+      "description": "使你接下来 1 小时内一次 Repair 检定获得 +1 情境加值。",
+      "enhancedTier1Desc": "强化 I（2 协力点）：可分别检修两件不同物品。",
+      "enhancedTier2Desc": "强化 II（2 协力点）：改为 +2 情境加值并保留两件。",
+      "resourceCosts": [{ "resourceKey": "coop_points", "amount": 1 }],
+      "enhancedResourceCosts": [{ "resourceKey": "coop_points", "amount": 2 }],
+      "perNpcDailyGroup": true,
+      "tags": ["B 类：工坊与防护", "基本协力"]
+    },
+    {
+      "key": "coop_b_advanced",
+      "name": "应急抢修",
+      "category": "coop",
+      "theme": "B",
+      "tier": "advanced",
+      "actionCost": "1 动作",
+      "description": "对一件手边可维修物品执行一次 Repair，所需时间缩短为一个动作。仍须具备正常工具、技能与目标条件。",
+      "resourceCosts": [{ "resourceKey": "coop_points", "amount": 1 }],
+      "perNpcDailyGroup": true,
+      "tags": ["B 类：工坊与防护", "进阶协力"]
+    },
+    {
+      "key": "coop_b_signature",
+      "name": "应急隔离",
+      "category": "coop",
+      "theme": "B",
+      "tier": "signature",
+      "actionCost": "反应",
+      "description": "当你或 30 尺内可见盟友将受到酸、寒冷、电、火或音波伤害时，选择其中一种使受益者对此次伤害获得抗力 10。",
+      "condition": { "op": "LEVEL_GTE", "value": 12 },
+      "resourceCosts": [{ "resourceKey": "coop_points", "amount": 2 }],
+      "perNpcDailyGroup": true,
+      "isSignaturePerNpc": true,
+      "tags": ["B 类：工坊与防护", "签名协力", "需 Lv.12"]
+    },
+    {
+      "key": "coop_c_basic",
+      "name": "救护准备",
+      "category": "coop",
+      "theme": "C",
+      "tier": "basic",
+      "actionCost": "10 分钟准备",
+      "description": "使你接下来 1 小时内一次 Treat Wounds 或 Battle Medicine 检定获得 +1 情境加值。",
+      "enhancedTier1Desc": "强化 I（2 协力点）：同一次 Treat Wounds 可多处理一名合法目标。",
+      "enhancedTier2Desc": "强化 II（2 协力点）：加值改为 +2，并保留增加目标选择。",
+      "resourceCosts": [{ "resourceKey": "coop_points", "amount": 1 }],
+      "enhancedResourceCosts": [{ "resourceKey": "coop_points", "amount": 2 }],
+      "perNpcDailyGroup": true,
+      "tags": ["C 类：医护与互助", "基本协力"]
+    },
+    {
+      "key": "coop_c_advanced",
+      "name": "现场照护",
+      "category": "coop",
+      "theme": "C",
+      "tier": "advanced",
+      "actionCost": "同原动作",
+      "description": "使用 First Aid 或 Treat Poison 时获得 +2 情境加值，不改变原动作、技能要求或免疫限制。",
+      "resourceCosts": [{ "resourceKey": "coop_points", "amount": 1 }],
+      "perNpcDailyGroup": true,
+      "tags": ["C 类：医护与互助", "进阶协力"]
+    },
+    {
+      "key": "coop_c_signature",
+      "name": "接续治疗",
+      "category": "coop",
+      "theme": "C",
+      "tier": "signature",
+      "actionCost": "2 动作 · 触碰",
+      "description": "healing、manipulate。使一名活物恢复 4d8+20 生命值；不消除对其他治疗能力的暂时免疫。",
+      "condition": { "op": "LEVEL_GTE", "value": 12 },
+      "resourceCosts": [{ "resourceKey": "coop_points", "amount": 2 }],
+      "perNpcDailyGroup": true,
+      "isSignaturePerNpc": true,
+      "tags": ["C 类：医护与互助", "签名协力", "需 Lv.12"]
+    },
+    {
+      "key": "coop_d_basic",
+      "name": "出行备忘",
+      "category": "coop",
+      "theme": "D",
+      "tier": "basic",
+      "actionCost": "10 分钟准备",
+      "description": "使你接下来 1 小时内一次寻路、追踪或跨越自然障碍的 Survival／Acrobatics 检定获得 +1 情境加值。",
+      "enhancedTier1Desc": "强化 I（2 协力点）：可再为一名同行者提供一次相同准备。",
+      "enhancedTier2Desc": "强化 II（2 协力点）：加值改为 +2。",
+      "resourceCosts": [{ "resourceKey": "coop_points", "amount": 1 }],
+      "enhancedResourceCosts": [{ "resourceKey": "coop_points", "amount": 2 }],
+      "perNpcDailyGroup": true,
+      "tags": ["D 类：探索与自然", "基本协力"]
+    },
+    {
+      "key": "coop_d_advanced",
+      "name": "辨认路线",
+      "category": "coop",
+      "theme": "D",
+      "tier": "advanced",
+      "actionCost": "10 分钟",
+      "description": "观察当地路线，得到一条可由现有迹象判断的真实环境或交通信息，不揭示无法接触的隐藏地图或主线秘密。",
+      "resourceCosts": [{ "resourceKey": "coop_points", "amount": 1 }],
+      "perNpcDailyGroup": true,
+      "tags": ["D 类：探索与自然", "进阶协力"]
+    },
+    {
+      "key": "coop_d_signature",
+      "name": "同路而行",
+      "category": "coop",
+      "theme": "D",
+      "tier": "signature",
+      "actionCost": "1 动作 · concentrate",
+      "description": "指定自己与 30 尺内一名盟友，持续 1 分钟。两者速度 +10 尺状态加值，并忽略普通非魔法困难地形。",
+      "condition": { "op": "LEVEL_GTE", "value": 12 },
+      "resourceCosts": [{ "resourceKey": "coop_points", "amount": 2 }],
+      "perNpcDailyGroup": true,
+      "isSignaturePerNpc": true,
+      "tags": ["D 类：探索与自然", "签名协力", "需 Lv.12"]
+    },
+    {
+      "key": "coop_e_basic",
+      "name": "合适的开场",
+      "category": "coop",
+      "theme": "E",
+      "tier": "basic",
+      "actionCost": "10 分钟准备",
+      "description": "使你接下来 1 小时内一次非战斗交涉、表演或收集情报检定获得 +1 情境加值。",
+      "enhancedTier1Desc": "强化 I（2 协力点）：可用于两次不同检定。",
+      "enhancedTier2Desc": "强化 II（2 协力点）：加值改为 +2。",
+      "resourceCosts": [{ "resourceKey": "coop_points", "amount": 1 }],
+      "enhancedResourceCosts": [{ "resourceKey": "coop_points", "amount": 2 }],
+      "perNpcDailyGroup": true,
+      "tags": ["E 类：交涉与表达", "基本协力"]
+    },
+    {
+      "key": "coop_e_advanced",
+      "name": "熟人牵线",
+      "category": "coop",
+      "theme": "E",
+      "tier": "advanced",
+      "actionCost": "10 分钟",
+      "description": "一次已存在联络渠道中的 Gather Information 改为花费 10 分钟，仍需正常检定。",
+      "resourceCosts": [{ "resourceKey": "coop_points", "amount": 1 }],
+      "perNpcDailyGroup": true,
+      "tags": ["E 类：交涉与表达", "进阶协力"]
+    },
+    {
+      "key": "coop_e_signature",
+      "name": "彼此提醒",
+      "category": "coop",
+      "theme": "E",
+      "tier": "signature",
+      "actionCost": "1 动作 · auditory, concentrate",
+      "description": "指定 30 尺内最多两名能听见你的盟友，frightened 降低 1，并在 1 分钟内对抗 mental 豁免获得 +1 状态加值。",
+      "condition": { "op": "LEVEL_GTE", "value": 12 },
+      "resourceCosts": [{ "resourceKey": "coop_points", "amount": 2 }],
+      "perNpcDailyGroup": true,
+      "isSignaturePerNpc": true,
+      "tags": ["E 类：交涉与表达", "签名协力", "需 Lv.12"]
+    },
+    {
+      "key": "coop_f_basic",
+      "name": "开场约定",
+      "category": "coop",
+      "theme": "F",
+      "tier": "basic",
+      "actionCost": "1 分钟准备",
+      "description": "使下一次先攻检定或下一次 Aid 检定获得 +1 情境加值。",
+      "enhancedTier1Desc": "强化 I（2 协力点）：可同时帮助一名在场盟友，各自使用一次。",
+      "enhancedTier2Desc": "强化 II（2 协力点）：加值改为 +2。",
+      "resourceCosts": [{ "resourceKey": "coop_points", "amount": 1 }],
+      "enhancedResourceCosts": [{ "resourceKey": "coop_points", "amount": 2 }],
+      "perNpcDailyGroup": true,
+      "tags": ["F 类：勇气与战术", "基本协力"]
+    },
+    {
+      "key": "coop_f_advanced",
+      "name": "及时提醒",
+      "category": "coop",
+      "theme": "F",
+      "tier": "advanced",
+      "actionCost": "反应",
+      "description": "30 尺内可见且能听见你的盟友作技能检定前，使其获得 +1 情境加值（不作用于攻击、豁免或法术 DC）。",
+      "resourceCosts": [{ "resourceKey": "coop_points", "amount": 1 }],
+      "perNpcDailyGroup": true,
+      "tags": ["F 类：勇气与战术", "进阶协力"]
+    },
+    {
+      "key": "coop_f_signature",
+      "name": "再试一次",
+      "category": "coop",
+      "theme": "F",
+      "tier": "signature",
+      "actionCost": "反应 · fortune",
+      "description": "30 尺内盟友豁免失败时使其重掷并采用新结果。消耗受益者当天 1 次共享校园重掷额度。",
+      "condition": { "op": "LEVEL_GTE", "value": 12 },
+      "resourceCosts": [
+        { "resourceKey": "coop_points", "amount": 2 },
+        { "resourceKey": "campus_reroll", "amount": 1 }
+      ],
+      "perNpcDailyGroup": true,
+      "isSignaturePerNpc": true,
+      "tags": ["F 类：勇气与战术", "签名协力", "消耗校园重掷", "需 Lv.12"]
+    },
+    {
+      "key": "tacit_coop",
+      "name": "默契协力",
+      "category": "coop",
+      "tier": "passive",
+      "actionCost": "被动",
+      "description": "完成 NPC 48 点深交节点后，每日调用该 NPC 协力的次数上限由 1 次提升至 2 次（签名协力每日仍限 1 次，且两次调用不可作用于同一次检定或触发）。",
+      "tags": ["Coop IV"]
+    },
+    {
+      "key": "alternate_technique",
+      "name": "备选技艺",
+      "category": "academic",
+      "tier": "feature",
+      "actionCost": "每日准备",
+      "description": "选定校园构筑位一或二已安装的一项专长，登记另一项符合该位等级上限与法术技艺主题的合法专长，每日准备时择一生效（全角色限一组）。",
+      "tags": ["法术技艺 48"]
+    },
+    {
+      "key": "staff_tuning",
+      "name": "法杖调校",
+      "category": "extracurricular",
+      "tier": "feature",
+      "actionCost": "每日准备",
+      "description": "每日准备时，将当天准备的一根法杖上的一个法术替换为自己能施放、同传统同环级的常见法术，持续至下次每日准备。",
+      "tags": ["用具工匠 60"]
+    },
+    {
+      "key": "refined_first_aid",
+      "name": "急救精修",
+      "category": "extracurricular",
+      "tier": "feature",
+      "actionCost": "自由触发（Battle Medicine 成功时）",
+      "description": "每天 1 次，使用 Battle Medicine 成功治疗活物时，令目标额外恢复 2d8 生命值。",
+      "resourceCosts": [{ "resourceKey": "ability_refined_first_aid", "amount": 1 }],
+      "dailyLimit": 1,
+      "tags": ["医疗护理 48"]
+    },
+    {
+      "key": "sustained_care",
+      "name": "持续救护",
+      "category": "extracurricular",
+      "tier": "feature",
+      "actionCost": "同 Battle Medicine",
+      "description": "每天 2 次，可对已暂时免疫你 Battle Medicine 的目标再次使用 Battle Medicine（每名目标每日限额外 1 次）。",
+      "resourceCosts": [{ "resourceKey": "ability_sustained_care", "amount": 1 }],
+      "dailyLimit": 2,
+      "tags": ["医疗护理 60"]
+    },
+    {
+      "key": "steady_mind",
+      "name": "稳住心神",
+      "category": "extracurricular",
+      "tier": "feature",
+      "actionCost": "反应",
+      "description": "在自己进行对抗 mental 效果豁免前使用，获得 +1 状态加值（心灵修习 48 点后提升为 +2）。",
+      "resourceCosts": [{ "resourceKey": "ability_steady_mind", "amount": 1 }],
+      "dailyLimit": 2,
+      "tags": ["心灵修习 24/36/48"]
+    },
+    {
+      "key": "recenter_mind",
+      "name": "重新定心",
+      "category": "extracurricular",
+      "tier": "feature",
+      "actionCost": "反应 · fortune",
+      "description": "对抗 mental 效果的 Will 豁免失败时重掷并采用新结果。消耗当天共享校园重掷额度。",
+      "resourceCosts": [{ "resourceKey": "campus_reroll", "amount": 1 }],
+      "dailyLimit": 1,
+      "tags": ["心灵修习 60", "消耗校园重掷"]
+    },
+    {
+      "key": "coordinated_step",
+      "name": "步法配合",
+      "category": "extracurricular",
+      "tier": "feature",
+      "actionCost": "附随准备 Aid 动作",
+      "description": "花费一个动作准备 Aid 时，可在该动作内先 Step 一次。",
+      "resourceCosts": [{ "resourceKey": "ability_coordinated_step", "amount": 1 }],
+      "dailyLimit": 3,
+      "tags": ["战术推演 24/48"]
+    },
+    {
+      "key": "tactical_command",
+      "name": "战术指令",
+      "category": "extracurricular",
+      "tier": "feature",
+      "actionCost": "1 动作 · auditory, concentrate",
+      "description": "指定 30 尺内一名自愿盟友，使其立即以反应 Step 或 Interact 取出/收起一件物品（同盟友每轮限 1 次）。",
+      "resourceCosts": [{ "resourceKey": "ability_tactical_command", "amount": 1 }],
+      "dailyLimit": 2,
+      "tags": ["战术推演 60"]
+    },
+    {
+      "key": "environmental_prep",
+      "name": "环境准备",
+      "category": "extracurricular",
+      "tier": "feature",
+      "actionCost": "每日准备",
+      "description": "选择寒冷或炎热，当天旅途中你与最多 5 名同行者将对应非魔法环境严重程度降低一级。",
+      "tags": ["野外实践 36"]
+    },
+    {
+      "key": "terrain_adaptation",
+      "name": "地形适应",
+      "category": "extracurricular",
+      "tier": "feature",
+      "actionCost": "每日准备",
+      "description": "选定森林、沼泽、山地、沙漠或城区之一，当天旅途中你与最多 5 名同行者忽略该地形普通非魔法困难地形减速。",
+      "tags": ["野外实践 48"]
+    },
+    {
+      "key": "familiar_ground",
+      "name": "熟悉地势",
+      "category": "extracurricular",
+      "tier": "feature",
+      "actionCost": "1 动作 · concentrate",
+      "description": "每天 1 次，选自己与 30 尺内一名盟友，1 分钟内忽略一种已选地形的普通非魔法困难地形。",
+      "resourceCosts": [{ "resourceKey": "ability_familiar_ground", "amount": 1 }],
+      "dailyLimit": 1,
+      "tags": ["野外实践 60"]
+    }
+  ],
+  "actions": [
+    {
+      "key": "academic_study",
+      "name": "学业进修",
+      "description": "指定法术原理、法术技艺或法术工艺之一，增加本版本对应成长进度。",
+      "icon": "BookOpen",
+      "timeCost": 1,
+      "targetType": "track_category",
+      "targetCategory": "academic",
+      "progressAmountVar": "progressPerAction"
+    },
+    {
+      "key": "research_project",
+      "name": "研究项目",
+      "description": "向一个已登记项目投入研究，同步增加所属学业专业进度与项目进度（不重复计入总学业值）。",
+      "icon": "FlaskConical",
+      "timeCost": 1,
+      "targetType": "research_project",
+      "progressAmountVar": "progressPerAction",
+      "alsoAdvanceProject": true
+    },
+    {
+      "key": "social_bond",
+      "name": "人际交往",
+      "description": "与一名可联络 NPC 互动，增加个人关系进度（同一双周/假期窗口对同一 NPC 最多 2 次，受章节上限约束）。",
+      "icon": "HeartHandshake",
+      "timeCost": 1,
+      "targetType": "npc",
+      "progressAmountVar": "progressPerAction",
+      "perTargetWindowLimit": 2
+    },
+    {
+      "key": "extracurricular",
+      "name": "业余活动",
+      "description": "指定一条已开放的业余活动轨道，增加本版本对应成长进度。",
+      "icon": "Compass",
+      "timeCost": 1,
+      "targetType": "track_category",
+      "targetCategory": "extracurricular",
+      "progressAmountVar": "progressPerAction"
+    },
+    {
+      "key": "work_or_craft",
+      "name": "工作或常规制作",
+      "description": "按一个有效休整工作日处理收入、材料或制作；不增加校园成长进度。",
+      "icon": "Hammer",
+      "timeCost": 1,
+      "targetType": "none",
+      "fixedProgress": 0
+    },
+    {
+      "key": "quick_retrain",
+      "name": "快速重训",
+      "description": "重训一项符合条件的专长选择，或一项已领取的校园奖励选择。",
+      "icon": "RefreshCw",
+      "timeCost": 1,
+      "targetType": "retrain",
+      "fixedProgress": 0
+    },
+    {
+      "key": "personal_prep",
+      "name": "个人筹备",
+      "description": "完成事先公布成本与结果的额外调查、采购委托、个人准备或特殊安排。",
+      "icon": "ScrollText",
+      "timeCost": 1,
+      "targetType": "none",
+      "fixedProgress": 0
+    }
+  ],
+  "slots": [
+    {
+      "key": "build_slot_1",
+      "name": "校园构筑位一",
+      "slotType": "build",
+      "tier": 1,
+      "minLevel": 4,
+      "maxFeatLevel": 2,
+      "description": "最低角色等级 4 级，可选最高 2 级专长（默认来源：法术技艺 24、业余训练 24 等）。"
+    },
+    {
+      "key": "build_slot_2",
+      "name": "校园构筑位二",
+      "slotType": "build",
+      "tier": 2,
+      "minLevel": 8,
+      "maxFeatLevel": 6,
+      "description": "最低角色等级 8 级，可选最高 6 级专长（默认来源：法术技艺 36、业余训练 36、战术推演 36 等）。"
+    },
+    {
+      "key": "build_slot_3",
+      "name": "校园构筑位三",
+      "slotType": "build",
+      "tier": 3,
+      "minLevel": 12,
+      "maxFeatLevel": 10,
+      "description": "最低角色等级 12 级，可选最高 10 级专长或受限属性提升（默认来源：法术技艺 60、业余训练 60、NPC 终局等）。"
+    },
+    {
+      "key": "borrow_slot_1",
+      "name": "校园借用槽一",
+      "slotType": "borrow",
+      "tier": 1,
+      "minLevel": 4,
+      "description": "法术工艺、用具工匠与装备工匠共用借用槽（第 1 件）。"
+    },
+    {
+      "key": "borrow_slot_2",
+      "name": "校园借用槽二",
+      "slotType": "borrow",
+      "tier": 2,
+      "minLevel": 8,
+      "description": "任一借用目录达 36 点且角色 8 级起开放第 2 件共享借用槽。"
+    }
+  ],
+  "npcTemplates": [
+    {
+      "key": "coop_theme_a",
+      "code": "A",
+      "name": "A 类：考证与研究",
+      "description": "侧重知识回顾、魔法鉴定与导师留题施法。",
+      "trackTemplateKey": "npc_coop_default",
+      "basicAbilityKey": "coop_a_basic",
+      "advancedAbilityKey": "coop_a_advanced",
+      "signatureAbilityKey": "coop_a_signature",
+      "suggestedLoreHint": "例如：学院史 Lore、符文考据 Lore、古秘法 Lore"
+    },
+    {
+      "key": "coop_theme_b",
+      "code": "B",
+      "name": "B 类：工坊与防护",
+      "description": "侧重器物检修、战场抢修与元素抗力隔离。",
+      "trackTemplateKey": "npc_coop_default",
+      "basicAbilityKey": "coop_b_basic",
+      "advancedAbilityKey": "coop_b_advanced",
+      "signatureAbilityKey": "coop_b_signature",
+      "suggestedLoreHint": "例如：工坊工艺 Lore、建筑结构 Lore、炼金器物 Lore"
+    },
+    {
+      "key": "coop_theme_c",
+      "code": "C",
+      "name": "C 类：医护与互助",
+      "description": "侧重战地医护、解毒照护与高额接续治疗。",
+      "trackTemplateKey": "npc_coop_default",
+      "basicAbilityKey": "coop_c_basic",
+      "advancedAbilityKey": "coop_c_advanced",
+      "signatureAbilityKey": "coop_c_signature",
+      "suggestedLoreHint": "例如：草药学 Lore、姆旺吉医术 Lore、解剖学 Lore"
+    },
+    {
+      "key": "coop_theme_d",
+      "code": "D",
+      "name": "D 类：探索与自然",
+      "description": "侧重荒野寻路、路线辨识与同路提速。",
+      "trackTemplateKey": "npc_coop_default",
+      "basicAbilityKey": "coop_d_basic",
+      "advancedAbilityKey": "coop_d_advanced",
+      "signatureAbilityKey": "coop_d_signature",
+      "suggestedLoreHint": "例如：雨林生态 Lore、南坦布地理 Lore、博物学 Lore"
+    },
+    {
+      "key": "coop_theme_e",
+      "code": "E",
+      "name": "E 类：交涉与表达",
+      "description": "侧重社交开场、人脉打探与振奋心神。",
+      "trackTemplateKey": "npc_coop_default",
+      "basicAbilityKey": "coop_e_basic",
+      "advancedAbilityKey": "coop_e_advanced",
+      "signatureAbilityKey": "coop_e_signature",
+      "suggestedLoreHint": "例如：南坦布市井 Lore、剧场演艺 Lore、礼仪交涉 Lore"
+    },
+    {
+      "key": "coop_theme_f",
+      "code": "F",
+      "name": "F 类：勇气与战术",
+      "description": "侧重先攻约定、及时协助提醒与豁免重掷支援。",
+      "trackTemplateKey": "npc_coop_default",
+      "basicAbilityKey": "coop_f_basic",
+      "advancedAbilityKey": "coop_f_advanced",
+      "signatureAbilityKey": "coop_f_signature",
+      "suggestedLoreHint": "例如：战阵推演 Lore、学院护卫 Lore、比武竞技 Lore"
+    }
+  ],
+  "researchScales": [
+    {
+      "key": "small",
+      "name": "小型成果",
+      "requiredProgress": 12,
+      "description": "标准版 4 次 / 压缩版 3 次研究行动完成。"
+    },
+    {
+      "key": "standard",
+      "name": "标准成果",
+      "requiredProgress": 24,
+      "description": "标准版 8 次 / 压缩版 6 次研究行动完成。"
+    },
+    {
+      "key": "masterwork",
+      "name": "代表作",
+      "requiredProgress": 36,
+      "description": "标准版 12 次 / 压缩版 9 次研究行动完成。"
+    }
+  ],
+  "termEvaluationTiers": [
+    { "min": 0, "max": 11, "label": "未提交自主成果" },
+    { "min": 12, "max": 23, "label": "完成自主课题" },
+    { "min": 24, "max": 35, "label": "成果良好" },
+    { "min": 36, "max": null, "label": "成果优秀" }
+  ],
+  "publicCourses": [
+    { "name": "法术战斗课", "skills": ["运动", "特技", "奥法", "自然"] },
+    { "name": "法术创作课", "skills": ["奥法", "自然", "神秘"] },
+    { "name": "魔法物品通论", "skills": ["奥法", "神秘", "社群"] },
+    { "name": "魔法生物通识", "skills": ["奥法", "自然", "神秘"] }
+  ],
+  "dormitoryOptions": [
+    { "key": "academic_wing", "name": "学业侧重宿舍", "focus": "非战斗学业校园场景检定 +1 情境加值（每双周/假期各 1 次）" },
+    { "key": "social_courtyard", "name": "社交侧重宿舍", "focus": "非战斗社交校园场景检定 +1 情境加值（每双周/假期各 1 次）" },
+    { "key": "artisan_annex", "name": "工坊侧重宿舍", "focus": "非战斗工坊校园场景检定 +1 情境加值（每双周/假期各 1 次）" },
+    { "key": "custom_hall", "name": "其他专项宿舍", "focus": "与 GM 约定的一项明确非战斗校园场景检定 +1 情境加值" }
+  ]
+}

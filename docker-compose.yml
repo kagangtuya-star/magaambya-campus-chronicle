@@ -1,0 +1,26 @@
+services:
+  campus-chronicle:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: campus-chronicle
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:3000}
+      DATABASE_PATH: /app/data/campus-chronicle.db
+      UPLOAD_DIR: /app/data/uploads
+      SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET is required}
+      SESSION_TTL_HOURS: ${SESSION_TTL_HOURS:-168}
+      SEALCHAT_URL: ${SEALCHAT_URL:?SEALCHAT_URL is required}
+      SEALCHAT_CLIENT_ID: ${SEALCHAT_CLIENT_ID:?SEALCHAT_CLIENT_ID is required}
+      SEALCHAT_CLIENT_SECRET: ${SEALCHAT_CLIENT_SECRET:?SEALCHAT_CLIENT_SECRET is required}
+      SEALCHAT_DEV_MODE: "false"
+    volumes:
+      - campus_chronicle_data:/app/data
+
+volumes:
+  campus_chronicle_data:
