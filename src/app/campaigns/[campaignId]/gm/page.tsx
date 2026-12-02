@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { apiFetch } from '@/lib/api-client';
 import type { MigrationImpactReport, RulePackConfig } from '@/engine/types';
 import type { AuditLogDTO } from '@/lib/view-models';
+import type { NpcUpdatePreview } from '@/lib/npc-input';
 import { useCampaignWorkspace } from '@/components/layout/CampaignWorkspaceProvider';
 import { GmFoundryView } from '@/components/gm/GmFoundryView';
 
@@ -99,6 +100,12 @@ export default function CampaignGmPage() {
         });
         await refresh();
         await loadAudit();
+      }}
+      onPreviewNpcUpdate={async (npcId, payload) => {
+        const response = await apiFetch<{ report: NpcUpdatePreview }>(`/api/campaigns/${cid}/npcs/${npcId}/preview`, {
+          method: 'POST', body: JSON.stringify(payload),
+        });
+        return response.report;
       }}
       onDeleteNpc={async (npcId) => {
         await apiFetch(`/api/campaigns/${cid}/npcs/${npcId}`, {

@@ -2,6 +2,9 @@ import { and, eq } from 'drizzle-orm';
 import { getDb, type AppDb } from '@/db';
 import { abilityUsageLogs, npcs, resourcePools } from '@/db/schema';
 import { evaluateCondition } from '@/engine';
+import { aggregateAbilityCosts, evaluateNpcAbility } from '@/engine/npc';
+import { resolveNpcDefinition } from '@/lib/npc-presets';
+import type { AbilityDef } from '@/engine/types';
 import { generateId } from '@/lib/id';
 import { writeAuditLog } from './audit.service';
 import {
@@ -22,7 +25,7 @@ export function invokeCharacterAbility(params: {
   const db = getDb();
   return db.transaction((tx) => {
     const txDb = tx as unknown as AppDb;
-    const { campaign, rulePack, character } = requireCharacterAccess(
+    const { campaign, rulePack, character, member } = requireCharacterAccess(
       params.campaignId,
       params.characterId,
       params.actorUserId,
@@ -30,21 +33,8 @@ export function invokeCharacterAbility(params: {
       txDb
     );
 
-    const ability = rulePack.abilities.find((a) => a.key === params.abilityKey);
-    if (!ability) {
-      throw new AppError(404, 'NOT_FOUND', `未找到能力定义：${params.abilityKey}`);
-    }
-
     const { state } = buildCharacterEvaluationState(campaign, character, rulePack, txDb);
-
-    // Condition check
-    if (ability.condition) {
-      const res = evaluateCondition(ability.condition, state);
-      if (!res.passed) {
-        throw new AppError(409, 'PRECONDITION_FAILED', res.reasons.join('；'));
-      }
-    }
-
+    let ability: AbilityDef;
     let npcName = '';
     if (params.npcId) {
       const npcRow = tx
@@ -56,23 +46,13 @@ export function invokeCharacterAbility(params: {
         .get();
       if (!npcRow) throw new AppError(404, 'NOT_FOUND', '未找到目标 NPC');
       npcName = npcRow.name;
-      const trackKey = `npc:${npcRow.id}`;
-
-      if (ability.tier === 'basic' && !state.claimedMilestones[`${trackKey}:coop_1`]) {
-        throw new AppError(409, 'PRECONDITION_FAILED', '尚未解锁该 NPC 的 I：熟识（基本协力）');
+      if (!npcRow.visible && member.role !== 'gm') {
+        throw new AppError(404, 'NOT_FOUND', '未找到目标 NPC');
       }
-      if (ability.tier === 'advanced' && !state.claimedMilestones[`${trackKey}:coop_3`]) {
-        throw new AppError(409, 'PRECONDITION_FAILED', '尚未解锁该 NPC 的 III：信任（进阶协力）');
-      }
-      if (ability.tier === 'signature' && !state.claimedMilestones[`${trackKey}:coop_5`]) {
-        throw new AppError(409, 'PRECONDITION_FAILED', '尚未解锁该 NPC 的 V：羁绊（签名协力）');
-      }
-
-      if (params.useEnhanced && !state.flags['coop_enhance_1']) {
-        throw new AppError(409, 'PRECONDITION_FAILED', '人际网络总值 S 尚未解锁基本协力强化');
-      }
-
-      // Per-NPC daily limit: 1 by default, 2 if Coop IV (默契协力) claimed; signature max 1/day
+      const definition = resolveNpcDefinition(npcRow, rulePack);
+      const npcAbility = definition.coop.abilities.find((a) => a.key === params.abilityKey);
+      if (!npcAbility) throw new AppError(404, 'NOT_FOUND', '该 NPC 未配置此能力');
+      ability = npcAbility;
       const todayNpcUsage = tx
         .select()
         .from(abilityUsageLogs)
@@ -85,36 +65,27 @@ export function invokeCharacterAbility(params: {
         )
         .all();
 
-      const maxCalls = state.claimedMilestones[`${trackKey}:coop_4`] ? 2 : 1;
-      if (todayNpcUsage.length >= maxCalls) {
-        throw new AppError(
-          409,
-          'INSUFFICIENT_RESOURCE',
-          `今日对 ${npcRow.name} 的协力调用次数已达上限（${todayNpcUsage.length}/${maxCalls}）`
-        );
-      }
-
-      if (ability.isSignaturePerNpc) {
-        const sigUsed = todayNpcUsage.some((u) => {
-          const def = rulePack.abilities.find((a) => a.key === u.abilityKey);
-          return def?.isSignaturePerNpc;
-        });
-        if (sigUsed) {
-          throw new AppError(409, 'INSUFFICIENT_RESOURCE', `今日已调用过 ${npcRow.name} 的签名协力（每日限 1 次）`);
-        }
+      const evaluation = evaluateNpcAbility({ ability: npcAbility, definition, state, usages: todayNpcUsage, contactable: npcRow.contactable });
+      if (params.useEnhanced ? !evaluation.canInvokeEnhanced : !evaluation.canInvoke) {
+        throw new AppError(409, 'PRECONDITION_FAILED', params.useEnhanced ? evaluation.enhancedUnavailableReason : evaluation.unavailableReason);
       }
     } else {
+      const globalAbility = rulePack.abilities.find((a) => a.key === params.abilityKey);
+      if (!globalAbility) throw new AppError(404, 'NOT_FOUND', `未找到能力定义：${params.abilityKey}`);
+      ability = globalAbility;
       // Non-NPC ability must be owned by character
       if (!state.ownedAbilities.has(ability.key)) {
         throw new AppError(409, 'PRECONDITION_FAILED', `角色尚未习得能力「${ability.name}」`);
       }
+      const condition = evaluateCondition(ability.condition, state);
+      if (!condition.passed) throw new AppError(409, 'PRECONDITION_FAILED', condition.reasons.join('；'));
     }
 
     // Resource costs (check all BEFORE deducting)
-    const costs =
+    const costs = aggregateAbilityCosts(
       params.useEnhanced && ability.enhancedResourceCosts
         ? ability.enhancedResourceCosts
-        : ability.resourceCosts ?? [];
+        : ability.resourceCosts ?? []);
 
     const now = new Date().toISOString();
     for (const c of costs) {
@@ -168,6 +139,7 @@ export function invokeCharacterAbility(params: {
         note: params.note || '',
         dailyPrepEpoch: character.dailyPrepEpoch,
         usedAt: now,
+        abilitySnapshotJson: JSON.stringify(ability),
       })
       .run();
 

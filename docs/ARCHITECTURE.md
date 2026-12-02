@@ -10,6 +10,7 @@ src/
 │   ├── conditions.ts     # 声明式条件求值器（ALL/ANY/NOT + 可扩展自定义检查注册）
 │   ├── derived.ts        # 派生指标计算（总学业值、人际网络 S、阶梯阈值表）
 │   ├── milestones.ts     # 节点生命周期状态机与章节进度上限
+│   ├── npc.ts            # NPC 独立轨道/能力配置校验与统一调用条件求值
 │   ├── actions.ts        # 行动前置条件、窗口限次与章节上限校验
 │   ├── rewards.ts        # 奖励效果规划、共享槽位约束、防重复领取
 │   └── migration.ts      # 规则版本 Diff 与现有角色迁移影响分析
@@ -37,3 +38,13 @@ src/
    - 独立页面使用 Cookie；iframe 使用内存中的 Bearer 应用令牌，所有 API 请求 `credentials: 'omit'`。每次弹窗使用独立 state Cookie，回调只交接 60 秒一次性码，凭 iframe 预先生成的随机凭据兑换 15 分钟令牌。
    - `embed_requests` / `embed_handoffs` / `embed_sessions` 持久化凭据哈希、来源与过期时间；交接码在 SQLite 事务内原子兑换。统一 `requireCurrentUser` 优先严格解析 Bearer，拒绝错误凭据回退 Cookie，业务 RBAC 保持不变。
    - 所有战役读写操作均通过 `requireCampaignMembership` / `requireCampaignGm` / `requireCharacterAccess` 强制隔离跨战役与跨角色访问。
+
+## 3. NPC 独立配置与编辑
+
+- GM 在「NPC 工坊」创建 NPC 时可选 A–F 初始预设或空白自定义，再通过「编辑轨道与能力」编辑资料、成长节点、剧情门槛、奖励选项与任意数量的协力能力。
+- 新 NPC 将预设复制为 `custom_track_config_json` 和 `custom_coop_config_json`，互不影响，也不随模板更新自动变化。旧 NPC 的空配置字段继续回退到原模板；首次自定义时冻结当前有效轨道与能力。
+- 能力关联稳定的节点标识，以领取节点后解锁为准；额外条件、强化条件、资源消耗、能力限次、NPC 总限次与签名协力共享限次通过统一求值函数供玩家界面与调用服务使用。
+- 保存前提供影响预览，使用 `config_revision` 检测并发修改，并在同一事务中更新配置、同步剧情事件、标记受影响历史奖励及写入前后配置审计。进度标识始终为 `npc:<npcId>`。
+- 修改或移除节点不删除进度、奖励效果快照或剧情完成记录，也不自动重新结算奖励。移除事件定义保留为历史，当前界面只展示现有轨道引用的事件。一个节点有多个奖励定义时，领取其中一个选项。
+- 调用日志保存能力快照；修改或移除能力不重置当日已用次数，签名协力历史也不随定义变化。每日恢复仍以角色显式 `dailyPrepEpoch` 为准。
+- 数据库启动检查以幂等的增量列迁移兼容已有 SQLite 数据。规则效果沿用现有声明式奖励系统；能力中的 TRPG 效果说明供桌面游戏结算，不执行任意脚本。

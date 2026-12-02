@@ -58,7 +58,11 @@ export function NpcBondsView({
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string>('');
-  const [loreChoice, setLoreChoice] = useState('');
+  const [rewardChoices, setRewardChoices] = useState<Record<string, string>>({});
+  const [optionChoices, setOptionChoices] = useState<Record<string, string>>({});
+  const costLabel = (costs: Array<{ resourceKey: string; amount: number }>) => costs.length
+    ? costs.map((c) => `${c.amount} ${workspace.rulePack.resources.find((r) => r.key === c.resourceKey)?.name ?? c.resourceKey}`).join(' + ')
+    : '无消耗';
 
   const selectedNpc: NpcWithStateDTO | null =
     visibleNpcs.find((n) => n.id === selectedNpcId) || visibleNpcs[0] || null;
@@ -163,7 +167,7 @@ export function NpcBondsView({
               BOND TRACK // 关系阶位与本卷上限
             </span>
             <span className="font-mono-stat text-[#d63a2f] font-bold">
-              {npc.progress} / {npc.track.maxProgress || 60}
+              {npc.progress} / {npc.track.maxProgress ?? '∞'}
               {npc.effectiveCap && npc.effectiveCap < (npc.track.maxProgress || 60)
                 ? `（本卷上限 ${npc.effectiveCap}）`
                 : ''}
@@ -186,15 +190,12 @@ export function NpcBondsView({
             </span>
             <div className="ak-dot-rule flex-1" />
             <span className="font-mono-stat text-xs font-bold text-[#4e5552] shrink-0">
-              TODAY {npc.dailyCoopCallsUsed}/{npc.dailyCoopCallsMax}
+              TODAY {npc.dailyCoopCallsUsed}/{npc.dailyCoopCallsMax ?? '∞'}
             </span>
           </div>
 
           <div className="space-y-2.5">
             {npc.abilities.map((ab) => {
-              const limitReached =
-                npc.dailyCoopCallsUsed >= npc.dailyCoopCallsMax ||
-                (ab.tier === 'signature' && npc.dailySignatureUsed);
               return (
                 <div
                   key={ab.key}
@@ -205,16 +206,12 @@ export function NpcBondsView({
                       : 'bg-[#f5f6f3] border-[#d4d9d2] opacity-80'
                   )}
                 >
-                  <div className="flex items-start justify-between gap-2">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-bold text-sm text-[#141716]">{ab.name}</span>
                         <span className="font-mono-stat text-[10px] font-bold px-1.5 py-0.5 bg-[#151817] text-white">
-                          {ab.tier === 'basic'
-                            ? '基本协力'
-                            : ab.tier === 'advanced'
-                              ? '进阶协力'
-                              : '签名协力'}
+                          {({ basic: '基本协力', advanced: '进阶协力', signature: '签名协力', feature: '自定义能力', passive: '被动能力' } as Record<string, string>)[ab.tier] ?? '自定义能力'}
                         </span>
                         {ab.actionCost && (
                           <span className="font-mono-stat text-[11px] text-[#6d7571]">
@@ -225,36 +222,38 @@ export function NpcBondsView({
                     </div>
 
                     {ab.unlocked ? (
-                      <div className="flex items-center gap-1.5 shrink-0">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         <WaxSealButton
                           variant="obsidian"
                           size="sm"
-                          disabled={limitReached || busy === `coop-${ab.key}`}
+                          disabled={!ab.canInvoke || busy !== null}
+                          title={ab.unavailableReason}
                           onClick={() =>
                             runAction(
                               `coop-${ab.key}`,
                               () => onInvokeCoop(npc.id, ab.key, false),
-                              `已调用「${ab.name}」（消耗 ${ab.coopCost} 协力点）`
+                              `已调用「${ab.name}」（${costLabel(ab.resourceCosts)}）`
                             )
                           }
                         >
                           <Zap className="w-3 h-3 text-[#f0b44c]" />
-                          调用 ({ab.coopCost})
+                          调用（{costLabel(ab.resourceCosts)}）
                         </WaxSealButton>
-                        {ab.tier === 'basic' && ab.enhancementLevel > 0 && (
+                        {ab.enhancementLevel > 0 && (
                           <WaxSealButton
                             variant="seal"
                             size="sm"
-                            disabled={limitReached || busy === `coop-enh-${ab.key}`}
+                            disabled={!ab.canInvokeEnhanced || busy !== null}
+                            title={ab.enhancedUnavailableReason}
                             onClick={() =>
                               runAction(
                                 `coop-enh-${ab.key}`,
                                 () => onInvokeCoop(npc.id, ab.key, true),
-                                `已调用强化 ${ab.enhancementLevel === 2 ? 'II' : 'I'}「${ab.name}」（消耗 2 协力点）`
+                                `已调用强化 ${ab.enhancementLevel === 2 ? 'II' : 'I'}「${ab.name}」（${costLabel(ab.enhancedResourceCosts ?? [])}）`
                               )
                             }
                           >
-                            强化{ab.enhancementLevel === 2 ? 'II' : 'I'} (2)
+                            强化{ab.enhancementLevel === 2 ? 'II' : 'I'}（{costLabel(ab.enhancedResourceCosts ?? [])}）
                           </WaxSealButton>
                         )}
                       </div>
@@ -266,6 +265,8 @@ export function NpcBondsView({
                   </div>
 
                   <p className="text-xs text-[#4e5552] leading-relaxed">{ab.description}</p>
+                  {ab.dailyLimit != null && <p className="text-xs text-[#6d7571]">本能力今日调用：{ab.abilityUsed}/{ab.dailyLimit}</p>}
+                  {ab.unlocked && !ab.canInvoke && <p className="text-xs text-[#9b5904]">{ab.unavailableReason}</p>}
                   {ab.enhancedTier1Desc && (
                     <div className="text-[11px] text-[#9b5904] bg-[#fdf2df] border-l-2 border-[#d9820b] px-2.5 py-1.5">
                       {ab.enhancementLevel >= 2 && ab.enhancedTier2Desc
@@ -293,7 +294,11 @@ export function NpcBondsView({
               const ev = npc.events.find(
                 (e) => e.eventKey === ms.milestone.requiresStoryEventKey
               );
-              const reward = ms.milestone.rewards[0];
+              const choiceKey = `${npc.id}:${ms.milestone.key}`;
+              const reward = ms.milestone.rewards.find((r) => r.key === rewardChoices[choiceKey]) ?? ms.milestone.rewards[0];
+              const choiceEffect = reward?.effects.find((effect) => effect.type === 'GRANT_CHOICE');
+              const optionKey = `${choiceKey}:${reward?.key}`;
+              const historicalGrant = workspace.grants.find((g) => g.trackKey === `npc:${npc.id}` && g.milestoneKey === ms.milestone.key && (g.status === 'claimed' || g.status === 'equipped'));
               return (
                 <div key={ms.milestone.key} className="p-3 space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
@@ -310,7 +315,7 @@ export function NpcBondsView({
                       <WaxSealButton
                         variant="seal"
                         size="sm"
-                        disabled={busy === ms.milestone.key}
+                        disabled={busy !== null || Boolean(choiceEffect?.options?.length && !optionChoices[optionKey])}
                         onClick={() =>
                           runAction(
                             ms.milestone.key,
@@ -319,7 +324,7 @@ export function NpcBondsView({
                                 npc.id,
                                 ms.milestone.key,
                                 reward.key,
-                                loreChoice || npc.loreTopic || undefined
+                                optionChoices[optionKey] || (choiceEffect?.choiceGroup === 'npc_theme_lore' ? npc.loreTopic : undefined)
                               ),
                             `已解锁 ${ms.milestone.title}`
                           )
@@ -331,6 +336,14 @@ export function NpcBondsView({
                   </div>
 
                   <div className="text-xs text-[#4e5552]">{ms.milestone.description}</div>
+                  {ms.status === 'claimable' && ms.milestone.rewards.length > 1 && <label className="block text-xs space-y-1">选择一项节点奖励
+                    <select className="w-full ak-input px-2 py-1.5" value={reward?.key ?? ''} onChange={(e) => setRewardChoices((prev) => ({ ...prev, [choiceKey]: e.target.value }))}>
+                      {ms.milestone.rewards.map((r) => <option key={r.key} value={r.key}>{r.name}</option>)}
+                    </select>
+                  </label>}
+                  {historicalGrant ? <p className="text-xs text-[#6d7571]">已领取：{historicalGrant.rewardName}{historicalGrant.legacyRuleVersion ? '（历史配置，奖励效果按领取时记录保留）' : ''}</p>
+                    : reward && <p className="text-xs text-[#6d7571]">{reward.name}：{reward.description}</p>}
+                  {ms.unmetReasons.length > 0 && <p className="text-xs text-[#9b5904]">{ms.unmetReasons.join('；')}</p>}
 
                   {ev && (
                     <button
@@ -355,14 +368,13 @@ export function NpcBondsView({
                     </button>
                   )}
 
-                  {ms.status === 'claimable' && ms.milestone.threshold === 24 && (
-                    <input
-                      value={loreChoice}
-                      onChange={(e) => setLoreChoice(e.target.value)}
-                      placeholder={`登记主题 Lore（默认：${npc.loreTopic || '自定义 Lore'}）`}
-                      className="w-full ak-input px-2.5 py-1.5 text-xs"
-                    />
-                  )}
+                  {ms.status === 'claimable' && choiceEffect && (choiceEffect.options?.length ? (
+                    <select aria-label="选择奖励内容" className="w-full ak-input px-2.5 py-1.5 text-xs" value={optionChoices[optionKey] ?? ''} onChange={(e) => setOptionChoices((prev) => ({ ...prev, [optionKey]: e.target.value }))}>
+                      <option value="">请选择奖励内容</option>{choiceEffect.options.map((option) => <option key={option} value={option}>{option}</option>)}
+                    </select>
+                  ) : <input value={optionChoices[optionKey] ?? ''} onChange={(e) => setOptionChoices((prev) => ({ ...prev, [optionKey]: e.target.value }))}
+                    placeholder={choiceEffect.choiceGroup === 'npc_theme_lore' ? `登记主题 Lore（默认：${npc.loreTopic || '自定义 Lore'}）` : choiceEffect.description}
+                    className="w-full ak-input px-2.5 py-1.5 text-xs" />)}
                 </div>
               );
             })}
@@ -522,7 +534,7 @@ export function NpcBondsView({
                   <div className="space-y-1">
                     <div className="flex items-center justify-between text-xs font-mono-stat">
                       <span className="font-bold text-[#353b38]">
-                        羁绊 {npc.progress}/{npc.track.maxProgress || 60}
+                        羁绊 {npc.progress}/{npc.track.maxProgress ?? '∞'}
                         {npc.effectiveCap && npc.effectiveCap < (npc.track.maxProgress || 60)
                           ? `（本卷上限 ${npc.effectiveCap}）`
                           : ''}

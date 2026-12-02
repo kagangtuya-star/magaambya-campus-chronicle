@@ -2,6 +2,7 @@ import type {
   EvaluatedMilestone,
   RulePackConfig,
   TrackDef,
+  NpcCoopConfig,
 } from '@/engine/types';
 import type { DerivedMetricResult } from '@/engine/derived';
 
@@ -123,13 +124,16 @@ export interface NpcWithStateDTO {
   contactable: boolean;
   contactNote: string;
   customFields: Record<string, string>;
+  coopConfig: NpcCoopConfig;
+  configRevision: number;
+  customized: boolean;
   track: TrackDef;
   progress: number;
   effectiveCap: number | null;
   windowInteractionsUsed: number;
   giftUsedThisVolume: boolean;
   dailyCoopCallsUsed: number;
-  dailyCoopCallsMax: number;
+  dailyCoopCallsMax: number | null;
   dailySignatureUsed: boolean;
   milestones: EvaluatedMilestone[];
   events: NpcEventDTO[];
@@ -146,6 +150,15 @@ export interface NpcWithStateDTO {
     coopCost: number;
     enhancedCost?: number;
     enhancementLevel: 0 | 1 | 2;
+    isSignaturePerNpc: boolean;
+    dailyLimit?: number | null;
+    abilityUsed: number;
+    canInvoke: boolean;
+    unavailableReason: string;
+    canInvokeEnhanced: boolean;
+    enhancedUnavailableReason: string;
+    resourceCosts: Array<{ resourceKey: string; amount: number }>;
+    enhancedResourceCosts?: Array<{ resourceKey: string; amount: number }>;
   }>;
 }
 

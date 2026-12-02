@@ -11,8 +11,8 @@ export async function PATCH(
     const user = await requireCurrentUser();
     const { campaignId, npcId } = await context.params;
     const body = await req.json();
-    updateNpc(campaignId, npcId, user.id, body);
-    return NextResponse.json({ ok: true });
+    const result = updateNpc(campaignId, npcId, user.id, body);
+    return NextResponse.json({ ok: true, ...result });
   } catch (err) {
     return toErrorResponse(err);
   }

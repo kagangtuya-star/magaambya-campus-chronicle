@@ -198,6 +198,8 @@ export const npcs = sqliteTable(
     contactNote: text('contact_note').notNull().default(''),
     customFieldsJson: text('custom_fields_json').notNull().default('{}'),
     customTrackConfigJson: text('custom_track_config_json'),
+    customCoopConfigJson: text('custom_coop_config_json'),
+    configRevision: integer('config_revision').notNull().default(0),
     createdAt: text('created_at').notNull(),
     updatedAt: text('updated_at').notNull(),
   },
@@ -358,6 +360,7 @@ export const abilityUsageLogs = sqliteTable(
     note: text('note').notNull().default(''),
     dailyPrepEpoch: integer('daily_prep_epoch').notNull().default(1),
     usedAt: text('used_at').notNull(),
+    abilitySnapshotJson: text('ability_snapshot_json'),
   },
   (table) => [index('ability_usage_char_epoch_idx').on(table.characterId, table.dailyPrepEpoch)]
 );

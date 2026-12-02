@@ -6,7 +6,6 @@ import {
   characterAbilities,
   characterEventCompletions,
   characters,
-  npcEvents,
   npcs,
   researchContributions,
   researchProjects,
@@ -27,6 +26,8 @@ import {
   type TrackDef,
 } from '@/engine';
 import { generateId } from '@/lib/id';
+import { resolveNpcDefinition } from '@/lib/npc-presets';
+import { buildNpcWithState } from './npc-state.service';
 import type {
   AuthUserDTO,
   CampaignWorkspaceDTO,
@@ -369,32 +370,7 @@ export function resolveNpcTrackDef(
   npcRow: typeof npcs.$inferSelect,
   rulePack: RulePackConfig
 ): TrackDef {
-  if (npcRow.customTrackConfigJson) {
-    return JSON.parse(npcRow.customTrackConfigJson) as TrackDef;
-  }
-  const tpl = rulePack.npcTemplates.find((t) => t.key === npcRow.themeKey);
-  const trackTpl =
-    rulePack.tracks.find((t) => t.key === (tpl?.trackTemplateKey || 'npc_coop_default')) ||
-    rulePack.tracks.find((t) => t.category === 'social');
-
-  if (trackTpl) {
-    return {
-      ...trackTpl,
-      key: `npc:${npcRow.id}`,
-      name: `${npcRow.name} 羁绊`,
-      isTemplate: false,
-    };
-  }
-  return {
-    key: `npc:${npcRow.id}`,
-    name: `${npcRow.name} 羁绊`,
-    category: 'social',
-    description: '',
-    maxProgress: 60,
-    milestoneCap: 60,
-    sortOrder: 10,
-    milestones: [],
-  };
+  return resolveNpcDefinition(npcRow, rulePack).track;
 }
 
 export function getCampaignWorkspace(
@@ -600,30 +576,8 @@ export function getCampaignWorkspace(
       )
       .all();
 
-    // Enhancement level from social network S
-    const enhLevel: 0 | 1 | 2 = state.flags['coop_enhance_2']
-      ? 2
-      : state.flags['coop_enhance_1']
-        ? 1
-        : 0;
-
     // NPCs with individual relationship progress
     npcsDTO = npcRows.map((npcRow) => {
-      const trackDef = resolveNpcTrackDef(npcRow, rulePack);
-      const trackKey = `npc:${npcRow.id}`;
-      const progress = state.trackProgress[trackKey] ?? 0;
-      const evRows = db
-        .select()
-        .from(npcEvents)
-        .where(eq(npcEvents.npcId, npcRow.id))
-        .orderBy(asc(npcEvents.sortOrder))
-        .all();
-
-      const evaluatedMs = evaluateTrackMilestones(trackDef, progress, state, {
-        npcId: npcRow.id,
-        trackKeyOverride: trackKey,
-      });
-
       // Count interactions in active window's limitGroupKey (handles split 5+5 vacation sharing max 2 cap!)
       const windowInteractionsUsed = activeWindow
         ? allActions.filter(
@@ -636,94 +590,7 @@ export function getCampaignWorkspace(
           ).length
         : 0;
 
-      const npcUsageToday = epochUsage.filter((u) => u.npcId === npcRow.id);
-      const hasTacitCoop = Boolean(state.claimedMilestones[`${trackKey}:coop_4`]);
-      const dailyCoopCallsMax = hasTacitCoop ? 2 : 1;
-
-      const tpl = rulePack.npcTemplates.find((t) => t.key === npcRow.themeKey);
-      const abilityKeys = tpl
-        ? [tpl.basicAbilityKey, tpl.advancedAbilityKey, tpl.signatureAbilityKey]
-        : [];
-
-      const npcAbilities = abilityKeys
-        .map((ak) => rulePack.abilities.find((a) => a.key === ak))
-        .filter((a): a is NonNullable<typeof a> => Boolean(a))
-        .map((ab) => {
-          let unlocked = false;
-          let unlockHint = '';
-          if (ab.tier === 'basic') {
-            unlocked = Boolean(state.claimedMilestones[`${trackKey}:coop_1`]);
-            unlockHint = '需解锁 I：熟识（12 点）';
-          } else if (ab.tier === 'advanced') {
-            unlocked = Boolean(state.claimedMilestones[`${trackKey}:coop_3`]);
-            unlockHint = '需解锁 III：信任（36 点）';
-          } else if (ab.tier === 'signature') {
-            const hasRank5 = Boolean(state.claimedMilestones[`${trackKey}:coop_5`]);
-            unlocked = hasRank5 && state.level >= 12;
-            unlockHint = !hasRank5 ? '需解锁 V：羁绊（60 点）' : '需角色达到 12 级';
-          }
-          const baseCost = ab.resourceCosts?.[0]?.amount ?? 1;
-          const enhCost = ab.enhancedResourceCosts?.[0]?.amount ?? 2;
-          return {
-            key: ab.key,
-            name: ab.name,
-            tier: ab.tier || 'basic',
-            actionCost: ab.actionCost || '',
-            description: ab.description,
-            enhancedTier1Desc: ab.enhancedTier1Desc,
-            enhancedTier2Desc: ab.enhancedTier2Desc,
-            unlocked,
-            unlockHint,
-            coopCost: baseCost,
-            enhancedCost: enhCost,
-            enhancementLevel: ab.tier === 'basic' ? enhLevel : 0,
-          };
-        });
-
-      const dailySignatureUsed = npcUsageToday.some((u) => {
-        const ab = rulePack.abilities.find((a) => a.key === u.abilityKey);
-        return ab?.isSignaturePerNpc;
-      });
-
-      return {
-        id: npcRow.id,
-        campaignId: npcRow.campaignId,
-        name: npcRow.name,
-        title: npcRow.title,
-        organization: npcRow.organization,
-        tags: JSON.parse(npcRow.tagsJson || '[]'),
-        themeKey: npcRow.themeKey,
-        loreTopic: npcRow.loreTopic,
-        avatarUrl: npcRow.avatarUrl,
-        portraitUrl: npcRow.portraitUrl,
-        bio: npcRow.bio,
-        visible: npcRow.visible,
-        contactable: npcRow.contactable,
-        contactNote: npcRow.contactNote,
-        customFields: JSON.parse(npcRow.customFieldsJson || '{}'),
-        track: trackDef,
-        progress,
-        effectiveCap: getEffectiveChapterCap(trackDef, campaign.currentStage),
-        windowInteractionsUsed,
-        giftUsedThisVolume: Boolean(
-          state.flags[`gift_used:${npcRow.id}:vol_${campaign.currentStage}`]
-        ),
-        dailyCoopCallsUsed: npcUsageToday.length,
-        dailyCoopCallsMax,
-        dailySignatureUsed,
-        milestones: evaluatedMs,
-        events: evRows.map((ev) => ({
-          id: ev.id,
-          eventKey: ev.eventKey,
-          title: ev.title,
-          description: ev.description,
-          milestoneThreshold: ev.milestoneThreshold,
-          completedForCharacter: state.completedEvents.has(
-            `npc:${npcRow.id}:${ev.eventKey}`
-          ),
-        })),
-        abilities: npcAbilities,
-      };
+      return buildNpcWithState({ row: npcRow, rulePack, stage: campaign.currentStage, state, usages: epochUsage, windowInteractionsUsed, db });
     });
 
     // Resource pools
@@ -811,6 +678,7 @@ export function getCampaignWorkspace(
     }
   } else {
     // Still show tracks & NPCs structure even before first character exists
+    npcsDTO = npcRows.map((row) => buildNpcWithState({ row, rulePack, stage: campaign.currentStage, db }));
     tracksDTO = rulePack.tracks
       .filter((t) => !t.isTemplate && t.category !== 'social')
       .map((track) => ({

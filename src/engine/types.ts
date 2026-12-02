@@ -224,6 +224,25 @@ export interface AbilityDef {
   tags?: string[];
 }
 
+export interface NpcAbilityDef extends AbilityDef {
+  unlockMilestoneKey?: string | null;
+  minLevel?: number;
+  enhancementCondition?: ConditionNode;
+  enhancedTier2Condition?: ConditionNode;
+}
+
+export interface NpcCoopConfig {
+  abilities: NpcAbilityDef[];
+  dailyLimit: number | null;
+  dailyLimitIncreases: Array<{ milestoneKey: string; limit: number }>;
+  signatureDailyLimit: number | null;
+}
+
+export interface NpcDefinition {
+  track: TrackDef;
+  coop: NpcCoopConfig;
+}
+
 export interface ActionDef {
   key: string;
   name: string;

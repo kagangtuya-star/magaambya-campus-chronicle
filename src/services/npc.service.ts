@@ -3,10 +3,13 @@ import { getDb, type AppDb } from '@/db';
 import {
   characterEventCompletions,
   characters,
-  npcEvents,
   npcs,
 } from '@/db/schema';
 import type { TrackDef } from '@/engine';
+import type { NpcCoopConfig } from '@/engine/types';
+import { createNpcPreset } from '@/lib/npc-presets';
+import { CreateNpcSchema } from '@/lib/npc-input';
+import { saveNpcUpdate, syncNpcEvents, validateNpcDefinition } from './npc-config.service';
 import { generateId } from '@/lib/id';
 import { writeAuditLog } from './audit.service';
 import { requireCampaignGm } from './campaign.service';
@@ -30,16 +33,23 @@ export function createNpc(params: {
   contactNote?: string;
   customFields?: Record<string, string>;
   customTrackConfig?: TrackDef | null;
+  customCoopConfig?: NpcCoopConfig | null;
 }) {
   const db = getDb();
   const { rulePack } = requireCampaignGm(params.campaignId, params.actorUserId, db);
   const now = new Date().toISOString();
   const npcId = generateId('npc');
-
-  const tpl = rulePack.npcTemplates.find((t) => t.key === params.themeKey);
-  const trackTpl =
-    params.customTrackConfig ||
-    rulePack.tracks.find((t) => t.key === (tpl?.trackTemplateKey || 'npc_coop_default'));
+  const { campaignId: _campaignId, actorUserId: _actorUserId, ...input } = params;
+  const parsed = CreateNpcSchema.safeParse(input);
+  if (!parsed.success) throw new AppError(400, 'VALIDATION_ERROR', 'NPC 参数无效', parsed.error.issues);
+  if (params.themeKey && !rulePack.npcTemplates.some((t) => t.key === params.themeKey)) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'NPC 初始预设不存在');
+  }
+  const preset = createNpcPreset(rulePack, params.themeKey ?? null, params.name.trim());
+  const definition = validateNpcDefinition({
+    track: { ...(params.customTrackConfig || preset.track), key: `npc:${npcId}`, category: 'social', isTemplate: false },
+    coop: params.customCoopConfig || preset.coop,
+  }, rulePack);
 
   db.transaction((tx) => {
     tx.insert(npcs)
@@ -59,34 +69,14 @@ export function createNpc(params: {
         contactable: params.contactable ?? true,
         contactNote: (params.contactNote || '').trim(),
         customFieldsJson: JSON.stringify(params.customFields ?? {}),
-        customTrackConfigJson: params.customTrackConfig
-          ? JSON.stringify(params.customTrackConfig)
-          : null,
+        customTrackConfigJson: JSON.stringify(definition.track),
+        customCoopConfigJson: JSON.stringify(definition.coop),
         createdAt: now,
         updatedAt: now,
       })
       .run();
 
-    // Provision independent personal story events matching milestones
-    if (trackTpl) {
-      let order = 1;
-      for (const ms of trackTpl.milestones) {
-        if (ms.requiresStoryEventKey) {
-          tx.insert(npcEvents)
-            .values({
-              id: generateId('nev'),
-              campaignId: params.campaignId,
-              npcId,
-              eventKey: ms.requiresStoryEventKey,
-              title: `${params.name.trim()} · ${ms.title} 个人剧情`,
-              description: ms.description,
-              milestoneThreshold: ms.threshold,
-              sortOrder: order++,
-            })
-            .run();
-        }
-      }
-    }
+    syncNpcEvents(tx as unknown as AppDb, params.campaignId, npcId, params.name.trim(), definition);
 
     writeAuditLog(
       {
@@ -96,7 +86,7 @@ export function createNpc(params: {
         entityType: 'npc',
         entityId: npcId,
         summary: `创建 NPC「${params.name.trim()}」`,
-        payload: { themeKey: params.themeKey, loreTopic: params.loreTopic },
+        payload: { themeKey: params.themeKey, loreTopic: params.loreTopic, definition },
       },
       tx as unknown as AppDb
     );
@@ -124,63 +114,11 @@ export function updateNpc(
     contactNote?: string;
     customFields?: Record<string, string>;
     customTrackConfig?: TrackDef | null;
+    customCoopConfig?: NpcCoopConfig | null;
+    expectedRevision?: number;
   }
 ) {
-  const db = getDb();
-  requireCampaignGm(campaignId, actorUserId, db);
-  const npc = db
-    .select()
-    .from(npcs)
-    .where(and(eq(npcs.id, npcId), eq(npcs.campaignId, campaignId)))
-    .get();
-  if (!npc) throw new AppError(404, 'NOT_FOUND', '未找到 NPC');
-
-  const now = new Date().toISOString();
-  db.transaction((tx) => {
-    tx.update(npcs)
-      .set({
-        name: patch.name !== undefined ? patch.name.trim() : npc.name,
-        title: patch.title !== undefined ? patch.title.trim() : npc.title,
-        organization:
-          patch.organization !== undefined ? patch.organization.trim() : npc.organization,
-        themeKey: patch.themeKey !== undefined ? patch.themeKey : npc.themeKey,
-        loreTopic: patch.loreTopic !== undefined ? patch.loreTopic.trim() : npc.loreTopic,
-        bio: patch.bio !== undefined ? patch.bio.trim() : npc.bio,
-        avatarUrl: patch.avatarUrl !== undefined ? patch.avatarUrl : npc.avatarUrl,
-        portraitUrl: patch.portraitUrl !== undefined ? patch.portraitUrl : npc.portraitUrl,
-        tagsJson: patch.tags !== undefined ? JSON.stringify(patch.tags) : npc.tagsJson,
-        visible: patch.visible !== undefined ? patch.visible : npc.visible,
-        contactable: patch.contactable !== undefined ? patch.contactable : npc.contactable,
-        contactNote:
-          patch.contactNote !== undefined ? patch.contactNote.trim() : npc.contactNote,
-        customFieldsJson:
-          patch.customFields !== undefined
-            ? JSON.stringify(patch.customFields)
-            : npc.customFieldsJson,
-        customTrackConfigJson:
-          patch.customTrackConfig !== undefined
-            ? patch.customTrackConfig
-              ? JSON.stringify(patch.customTrackConfig)
-              : null
-            : npc.customTrackConfigJson,
-        updatedAt: now,
-      })
-      .where(eq(npcs.id, npcId))
-      .run();
-
-    writeAuditLog(
-      {
-        campaignId,
-        actorUserId,
-        action: 'NPC_UPDATED',
-        entityType: 'npc',
-        entityId: npcId,
-        summary: `更新 NPC「${patch.name ?? npc.name}」配置`,
-        payload: patch as Record<string, unknown>,
-      },
-      tx as unknown as AppDb
-    );
-  });
+  return saveNpcUpdate(campaignId, npcId, actorUserId, patch);
 }
 
 export function deleteNpc(campaignId: string, npcId: string, actorUserId: string) {

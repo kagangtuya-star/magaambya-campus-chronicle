@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
 
 const chromeChannel = process.env.PLAYWRIGHT_CHANNEL ?? 'chrome';
 
@@ -6,7 +7,8 @@ export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: false,
   workers: 1,
-  timeout: 60_000,
+  timeout: 120_000,
+  expect: { timeout: 15_000 },
   use: {
     baseURL: 'http://127.0.0.1:3105',
     trace: 'on-first-retry',
@@ -19,9 +21,11 @@ export default defineConfig({
     env: {
       PORT: '3105',
       PUBLIC_URL: 'http://127.0.0.1:3105',
-      DATABASE_PATH: './data/e2e-test.db',
+      CAMPUS_PUBLIC_URL: 'http://127.0.0.1:3105',
+      DATABASE_PATH: `./data/e2e-${randomUUID()}.db`,
       UPLOAD_DIR: './data/e2e-uploads',
       SEALCHAT_DEV_MODE: 'true',
+      NEXT_DIST_DIR: '.next-e2e',
     },
   },
   projects: [

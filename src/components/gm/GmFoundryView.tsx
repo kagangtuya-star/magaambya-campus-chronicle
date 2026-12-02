@@ -28,6 +28,8 @@ import type {
 import type { AuditLogDTO, CampaignWorkspaceDTO } from '@/lib/view-models';
 import { WaxSealButton } from '@/components/ui/primitives';
 import { ConditionBuilder } from '@/components/ui/ConditionBuilder';
+import { NpcEditor } from './NpcEditor';
+import type { CreateNpcInput, UpdateNpcInput, NpcUpdatePreview } from '@/lib/npc-input';
 
 type GmTab = 'campaign' | 'tracks' | 'npcs' | 'abilities' | 'approvals' | 'rulepack';
 
@@ -41,6 +43,7 @@ export function GmFoundryView({
   onUpdateCharacter,
   onCreateNpc,
   onUpdateNpc,
+  onPreviewNpcUpdate,
   onDeleteNpc,
   onApproveGrant,
   onRejectGrant,
@@ -63,18 +66,9 @@ export function GmFoundryView({
     title?: string;
   }) => Promise<void>;
   onUpdateCharacter: (charId: string, payload: Record<string, unknown>) => Promise<void>;
-  onCreateNpc: (payload: {
-    name: string;
-    title: string;
-    organization: string;
-    themeKey: string;
-    loreTopic: string;
-    bio: string;
-    avatarUrl?: string;
-    portraitUrl?: string;
-    tags: string[];
-  }) => Promise<void>;
+  onCreateNpc: (payload: CreateNpcInput) => Promise<void>;
   onUpdateNpc: (npcId: string, payload: Record<string, unknown>) => Promise<void>;
+  onPreviewNpcUpdate: (npcId: string, payload: UpdateNpcInput) => Promise<NpcUpdatePreview>;
   onDeleteNpc: (npcId: string) => Promise<void>;
   onApproveGrant: (grantId: string) => Promise<void>;
   onRejectGrant: (grantId: string, reason: string) => Promise<void>;
@@ -125,6 +119,8 @@ export function GmFoundryView({
   const [npcBio, setNpcBio] = useState('');
   const [npcTags, setNpcTags] = useState('');
   const [npcAvatarUrl, setNpcAvatarUrl] = useState('');
+  const [editingNpcId, setEditingNpcId] = useState<string | null>(null);
+  const editingNpc = npcs.find((n) => n.id === editingNpcId);
 
   const [importJson, setImportJson] = useState('');
   const [impactReport, setImpactReport] = useState<MigrationImpactReport | null>(null);
@@ -844,7 +840,13 @@ export function GmFoundryView({
       )}
 
       {/* TAB 3: NPC Foundry */}
-      {tab === 'npcs' && (
+      {editingNpc && <div hidden={tab !== 'npcs'}>
+        <NpcEditor key={editingNpc.id} npc={editingNpc} rulePack={rulePack}
+          onSave={(payload) => onUpdateNpc(editingNpc.id, payload)}
+          onPreview={(payload) => onPreviewNpcUpdate(editingNpc.id, payload)}
+          onClose={() => setEditingNpcId(null)} onUploadFile={onUploadFile} />
+      </div>}
+      {tab === 'npcs' && !editingNpc && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <section className="lg:col-span-5 ak-slab p-5 space-y-3.5">
             <h2 className="font-display font-bold text-lg text-[#141716]">创建校园 NPC</h2>
@@ -870,11 +872,14 @@ export function GmFoundryView({
                   className="ak-input px-2.5 py-1.5 text-xs"
                 />
               </div>
+              <label className="block text-xs font-bold text-[#6d7571]">初始预设</label>
               <select
                 value={npcTheme}
+                aria-label="初始预设"
                 onChange={(e) => setNpcTheme(e.target.value)}
                 className="w-full ak-input px-2.5 py-2 text-xs"
               >
+                <option value="">空白自定义</option>
                 {rulePack.npcTemplates.map((tpl) => (
                   <option key={tpl.key} value={tpl.key}>
                     {tpl.name}
@@ -884,7 +889,7 @@ export function GmFoundryView({
               <input
                 value={npcLore}
                 onChange={(e) => setNpcLore(e.target.value)}
-                placeholder="24 点主题 Lore（如：雨林草药 Lore）"
+                placeholder="主题 Lore（如：雨林草药 Lore）"
                 className="w-full ak-input px-2.5 py-1.5 text-xs"
               />
               <input
@@ -933,7 +938,7 @@ export function GmFoundryView({
                       name: npcName.trim(),
                       title: npcTitle.trim(),
                       organization: npcOrg.trim(),
-                      themeKey: npcTheme,
+                      themeKey: npcTheme || null,
                       loreTopic: npcLore.trim(),
                       bio: npcBio.trim(),
                       avatarUrl: npcAvatarUrl || undefined,
@@ -982,6 +987,11 @@ export function GmFoundryView({
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
+                      <button type="button" data-testid={`gm-edit-npc-${n.id}`}
+                        onClick={() => setEditingNpcId(n.id)}
+                        className="px-2.5 py-1 border border-[#151817] bg-[#151817] text-white font-bold cursor-pointer">
+                        编辑轨道与能力
+                      </button>
                       <button
                         type="button"
                         onClick={() =>

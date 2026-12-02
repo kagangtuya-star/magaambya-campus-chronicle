@@ -49,7 +49,13 @@ function locateMilestoneAndReward(params: {
     if (!ms) throw new AppError(404, 'NOT_FOUND', '未找到对应 NPC 节点');
     const reward = ms.rewards.find((r) => r.key === rewardKey);
     if (!reward) throw new AppError(404, 'NOT_FOUND', '未找到对应节点奖励');
-    return { milestone: ms, reward, progressSource: 'track', npcId };
+    return {
+      milestone: ms,
+      reward: { ...reward, effects: reward.effects.map((effect) =>
+        'trackKey' in effect && effect.trackKey === '$SELF' ? { ...effect, trackKey } : effect
+      ) },
+      progressSource: 'track', npcId,
+    };
   }
 
   // Check normal tracks
@@ -259,6 +265,14 @@ export function claimMilestoneReward(params: {
         'PRECONDITION_FAILED',
         `尚未满足领取条件：${evaluated.unmetReasons.join('；')}`
       );
+    }
+
+    if (located.npcId) {
+      for (const effect of located.reward.effects) {
+        if (effect.type === 'GRANT_CHOICE' && effect.options?.length && !effect.options.includes(params.selectedOption ?? '')) {
+          throw new AppError(400, 'VALIDATION_ERROR', '请选择该奖励允许的内容');
+        }
+      }
     }
 
     const existingGrants = tx

@@ -221,6 +221,8 @@ CREATE TABLE IF NOT EXISTS npcs (
   contact_note TEXT NOT NULL DEFAULT '',
   custom_fields_json TEXT NOT NULL DEFAULT '{}',
   custom_track_config_json TEXT,
+  custom_coop_config_json TEXT,
+  config_revision INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
@@ -321,7 +323,8 @@ CREATE TABLE IF NOT EXISTS ability_usage_logs (
   variant TEXT NOT NULL DEFAULT 'standard',
   note TEXT NOT NULL DEFAULT '',
   daily_prep_epoch INTEGER NOT NULL DEFAULT 1,
-  used_at TEXT NOT NULL
+  used_at TEXT NOT NULL,
+  ability_snapshot_json TEXT
 );
 CREATE INDEX IF NOT EXISTS ability_usage_char_epoch_idx ON ability_usage_logs(character_id, daily_prep_epoch);
 
@@ -420,4 +423,16 @@ CREATE TABLE IF NOT EXISTS uploaded_assets (
 
 export function ensureSchemaInitialized(sqlite: Database.Database): void {
   sqlite.exec(INITIAL_MIGRATION_SQL);
+  // Additive, idempotent upgrades preserve existing campaigns and usage history.
+  const npcColumns = sqlite.pragma('table_info(npcs)') as Array<{ name: string }>;
+  if (!npcColumns.some((column) => column.name === 'custom_coop_config_json')) {
+    sqlite.exec('ALTER TABLE npcs ADD COLUMN custom_coop_config_json TEXT');
+  }
+  if (!npcColumns.some((column) => column.name === 'config_revision')) {
+    sqlite.exec('ALTER TABLE npcs ADD COLUMN config_revision INTEGER NOT NULL DEFAULT 0');
+  }
+  const usageColumns = sqlite.pragma('table_info(ability_usage_logs)') as Array<{ name: string }>;
+  if (!usageColumns.some((column) => column.name === 'ability_snapshot_json')) {
+    sqlite.exec('ALTER TABLE ability_usage_logs ADD COLUMN ability_snapshot_json TEXT');
+  }
 }
