@@ -2,7 +2,8 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { apiFetch, ApiClientError } from '@/lib/api-client';
+import { apiFetch, ApiClientError, logout } from '@/lib/api-client';
+import { isBearerMode } from '@/lib/browser-session';
 import type { CampaignWorkspaceDTO } from '@/lib/view-models';
 import { CampaignShell } from './CampaignShell';
 import { ActionDispatchModal } from '@/components/chronicle/ActionDispatchModal';
@@ -121,8 +122,11 @@ export function CampaignWorkspaceProvider({
   };
 
   const handleLogout = async () => {
-    await apiFetch('/api/auth/logout', { method: 'POST' });
-    router.replace('/login');
+    try { await logout(); router.replace('/login'); }
+    catch (err) {
+      if (isBearerMode()) router.replace(`/login?error=${encodeURIComponent('本页会话已清除，服务端注销失败，请重新认证')}`);
+      else setError(err instanceof Error ? err.message : '注销失败');
+    }
   };
 
   if (error) {

@@ -1,9 +1,11 @@
 'use client';
 
-import React, { Suspense, useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ExternalLink, ShieldCheck } from 'lucide-react';
 import { apiFetch } from '@/lib/api-client';
+import { browserToken, isBearerMode } from '@/lib/browser-session';
+import { popupLogin } from '@/lib/popup-login';
 import { WaxSealButton } from '@/components/ui/primitives';
 import { MagaambyaCompassReticle, MagaambyaWireframeCrest } from '@/components/ui/GameArt';
 
@@ -27,34 +29,37 @@ function LoginContent() {
   const [status, setStatus] = useState<AuthStatusResponse | null>(null);
   const [error, setError] = useState(params.get('error') || '');
   const [busy, setBusy] = useState(false);
+  const [embedded, setEmbedded] = useState(false);
+  const activeLogin = useRef<ReturnType<typeof popupLogin> | null>(null);
 
   useEffect(() => {
-    apiFetch<AuthStatusResponse>('/api/auth/me')
+    setEmbedded(isBearerMode());
+    apiFetch<AuthStatusResponse>(isBearerMode() && !browserToken() ? '/api/auth/config' : '/api/auth/me')
       .then((res) => {
         if (res.user) router.replace('/');
         else setStatus(res);
       })
-      .catch(() => {});
+      .catch((err) => setError(err instanceof Error ? err.message : '无法读取认证配置'));
+    return () => { activeLogin.current?.cancel(); activeLogin.current = null; };
   }, [router]);
 
   const handlePopupLogin = () => {
     setError('');
-    const popup = window.open(
-      '/auth/sealchat/start?popup=1',
-      'sealchat-connect',
-      'width=520,height=680'
-    );
-    if (!popup) {
-      window.location.href = '/auth/sealchat/start';
-      return;
-    }
-    const onMsg = (ev: MessageEvent) => {
-      if (ev.origin !== window.location.origin || ev.data?.type !== 'sealchat-connect') return;
-      window.removeEventListener('message', onMsg);
-      if (ev.data.ok) router.replace(ev.data.redirectTo || '/');
-      else setError(ev.data.message || '认证未完成');
-    };
-    window.addEventListener('message', onMsg);
+    activeLogin.current?.cancel();
+    activeLogin.current = null;
+    setBusy(false);
+    try {
+      const attempt = popupLogin();
+      activeLogin.current = attempt;
+      setBusy(true);
+      void attempt.result.then(() => {
+        if (activeLogin.current === attempt) router.replace('/');
+      }).catch(err => {
+        if (activeLogin.current === attempt) setError(err instanceof Error ? err.message : '认证未完成');
+      }).finally(() => {
+        if (activeLogin.current === attempt) { activeLogin.current = null; setBusy(false); }
+      });
+    } catch (err) { setError(err instanceof Error ? err.message : '无法打开认证窗口'); }
   };
 
   const handleDevLogin = async (persona: (typeof DEV_PERSONAS)[number]) => {
@@ -151,9 +156,10 @@ function LoginContent() {
                 variant="obsidian"
                 size="lg"
                 className="w-full"
-                disabled={!status?.authConfig.sealchatConfigured}
+                disabled={busy || !status?.authConfig.sealchatConfigured}
                 onClick={() => {
-                  window.location.href = '/auth/sealchat/start';
+                  if (isBearerMode()) handlePopupLogin();
+                  else window.location.href = '/auth/sealchat/start';
                 }}
                 data-testid="sealchat-redirect-login"
               >
@@ -165,21 +171,22 @@ function LoginContent() {
                 variant="ghost"
                 size="md"
                 className="w-full"
-                disabled={!status?.authConfig.sealchatConfigured}
+                disabled={busy || !status?.authConfig.sealchatConfigured}
                 onClick={handlePopupLogin}
               >
                 <ExternalLink className="w-4 h-4 text-[#1d5ca8]" />
                 弹窗模式登录（SealChat iframe）
               </WaxSealButton>
 
+              {embedded && <p className="text-xs text-[#6d7571]">嵌入模式通过弹窗登录；刷新后需重新认证。请允许登录弹窗。</p>}
               {status && !status.authConfig.sealchatConfigured && (
                 <div className="text-[11px] text-[#9b5904] bg-[#fdf2df] border-l-3 border-[#d9820b] px-3 py-2">
-                  未配置 SEALCHAT_URL / CLIENT_ID / CLIENT_SECRET，请使用下方本地测试身份登入。
+                  未配置 SEALCHAT_URL / SEALCHAT_CLIENT_ID / SEALCHAT_CLIENT_SECRET。
                 </div>
               )}
             </div>
 
-            {status?.authConfig.devModeEnabled && (
+            {status?.authConfig.devModeEnabled && !embedded && (
               <div className="bg-[#f5f6f3] border border-[#d4d9d2] p-4 space-y-2.5">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-bold text-[#141716]">本地快速登入</span>

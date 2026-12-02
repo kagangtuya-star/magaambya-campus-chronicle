@@ -1,14 +1,19 @@
 import crypto from 'node:crypto';
 import { and, eq, lt } from 'drizzle-orm';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { getDb } from '@/db';
 import { authStates, externalIdentities, sessions, users } from '@/db/schema';
 import { generateId } from '@/lib/id';
 import type { AuthUserDTO } from '@/lib/view-models';
 import { AppError } from './errors';
+import { publicOrigin, requestOrigin, safeReturnPath } from '@/lib/auth-policy';
+import { getEmbedSession } from './embed-auth.service';
 
 export const SESSION_COOKIE_NAME = 'cc_session';
 export const STATE_COOKIE_NAME = 'cc_sc_state';
+export function stateCookieName(state: string): string {
+  return /^[A-Za-z0-9_-]{32}$/.test(state) ? `${STATE_COOKIE_NAME}_${state}` : STATE_COOKIE_NAME;
+}
 
 export interface SealChatIdentity {
   sub: string;
@@ -81,7 +86,7 @@ export function createAuthState(params: {
       popup: Boolean(params.popup),
       prompt,
       userId: params.userId ?? null,
-      redirectAfter: params.redirectAfter && params.redirectAfter.startsWith('/') ? params.redirectAfter : '/',
+      redirectAfter: safeReturnPath(params.redirectAfter),
       expiresAt: Date.now() + 10 * 60_000,
       createdAt: new Date().toISOString(),
     })
@@ -103,14 +108,11 @@ export function createAuthState(params: {
 export function consumeAuthState(state: string, cookieState: string | undefined) {
   const db = getDb();
   if (!state) return null;
-  const row = db.select().from(authStates).where(eq(authStates.state, state)).get();
-  if (row) {
-    db.delete(authStates).where(eq(authStates.state, state)).run();
-  }
-  if (!row || row.expiresAt < Date.now() || cookieState !== state) {
-    return null;
-  }
-  return row;
+  if (cookieState !== state) return null;
+  return db.transaction((tx) => {
+    const row = tx.delete(authStates).where(eq(authStates.state, state)).returning().get();
+    return row && row.expiresAt > Date.now() ? row : null;
+  }, { behavior: 'immediate' });
 }
 
 export async function exchangeSealChatCode(code: string): Promise<SealChatIdentity> {
@@ -137,7 +139,7 @@ export async function exchangeSealChatCode(code: string): Promise<SealChatIdenti
   const data = (await response.json().catch(() => ({}))) as Partial<SealChatIdentity> & {
     error?: string;
   };
-  if (!response.ok || !data.sub || !data.username) {
+  if (!response.ok || typeof data.sub !== 'string' || !data.sub || typeof data.username !== 'string' || !data.username) {
     throw new AppError(
       401,
       'UNAUTHORIZED',
@@ -325,8 +327,16 @@ export async function getCurrentUserFromCookies(): Promise<AuthUserDTO | null> {
   return getUserBySessionToken(token);
 }
 
+export async function getCurrentUser(): Promise<AuthUserDTO | null> {
+  const requestHeaders = await headers();
+  // An explicit Bearer request must never inherit a Cookie identity.
+  if (requestHeaders.has('authorization')) return getEmbedSession(requestHeaders)?.user ?? null;
+  if (requestHeaders.get('x-campus-session') === 'bearer' || requestOrigin(requestHeaders) !== publicOrigin()) return null;
+  return getCurrentUserFromCookies();
+}
+
 export async function requireCurrentUser(): Promise<AuthUserDTO> {
-  const user = await getCurrentUserFromCookies();
+  const user = await getCurrentUser();
   if (!user) {
     throw new AppError(401, 'UNAUTHORIZED', '请先通过 SealChat 登录');
   }

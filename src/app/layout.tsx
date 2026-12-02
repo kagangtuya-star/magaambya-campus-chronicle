@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import { AuthSessionProvider } from '@/components/layout/AuthSessionProvider';
 
 export const metadata: Metadata = {
   title: 'Campus Chronicle · 校园纪事',
@@ -22,7 +23,7 @@ export default function RootLayout({
         />
       </head>
       <body className="antialiased selection:bg-[#0e8a5f]/20 selection:text-[#141716]">
-        {children}
+        <AuthSessionProvider>{children}</AuthSessionProvider>
       </body>
     </html>
   );

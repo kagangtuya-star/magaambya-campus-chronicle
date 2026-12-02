@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server';
 import {
-  getCurrentUserFromCookies,
+  getCurrentUser,
   getSealChatConfig,
 } from '@/services/auth.service';
 
 export async function GET() {
-  const user = await getCurrentUserFromCookies();
+  const user = await getCurrentUser();
   const cfg = getSealChatConfig();
   return NextResponse.json({
     user,
@@ -13,5 +13,5 @@ export async function GET() {
       sealchatConfigured: cfg.configured,
       devModeEnabled: cfg.devMode,
     },
-  });
+  }, { headers: { 'Cache-Control': 'no-store' } });
 }

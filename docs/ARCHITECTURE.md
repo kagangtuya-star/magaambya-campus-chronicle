@@ -34,4 +34,6 @@ src/
 6. **认证与权限边界**：
    - 仅支持 SealChat Connect（无密码注册）；按验证后的 `sub` 绑定 `external_identities`。
    - 发起授权时同时将随机 `state` 存入 `auth_states` 表与 `HttpOnly` Cookie，回调时双端核对并单次消费，防御登录 CSRF。
+   - 独立页面使用 Cookie；iframe 使用内存中的 Bearer 应用令牌，所有 API 请求 `credentials: 'omit'`。每次弹窗使用独立 state Cookie，回调只交接 60 秒一次性码，凭 iframe 预先生成的随机凭据兑换 15 分钟令牌。
+   - `embed_requests` / `embed_handoffs` / `embed_sessions` 持久化凭据哈希、来源与过期时间；交接码在 SQLite 事务内原子兑换。统一 `requireCurrentUser` 优先严格解析 Bearer，拒绝错误凭据回退 Cookie，业务 RBAC 保持不变。
    - 所有战役读写操作均通过 `requireCampaignMembership` / `requireCampaignGm` / `requireCharacterAccess` 强制隔离跨战役与跨角色访问。

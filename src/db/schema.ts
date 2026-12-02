@@ -59,6 +59,31 @@ export const authStates = sqliteTable('auth_states', {
   createdAt: text('created_at').notNull(),
 });
 
+export const embedRequests = sqliteTable('embed_requests', {
+  prepareHash: text('prepare_hash').primaryKey(),
+  requestId: text('request_id').notNull(),
+  verifierHash: text('verifier_hash').notNull(),
+  origin: text('origin').notNull(),
+  authState: text('auth_state').unique(),
+  expiresAt: integer('expires_at').notNull(),
+}, (table) => [index('embed_requests_expiry_idx').on(table.expiresAt)]);
+
+export const embedHandoffs = sqliteTable('embed_handoffs', {
+  codeHash: text('code_hash').primaryKey(),
+  requestId: text('request_id').notNull(),
+  verifierHash: text('verifier_hash').notNull(),
+  origin: text('origin').notNull(),
+  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  expiresAt: integer('expires_at').notNull(),
+}, (table) => [index('embed_handoffs_expiry_idx').on(table.expiresAt)]);
+
+export const embedSessions = sqliteTable('embed_sessions', {
+  tokenHash: text('token_hash').primaryKey(),
+  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  origin: text('origin').notNull(),
+  expiresAt: integer('expires_at').notNull(),
+}, (table) => [index('embed_sessions_expiry_idx').on(table.expiresAt)]);
+
 export const rulePacks = sqliteTable('rule_packs', {
   id: text('id').primaryKey(),
   slug: text('slug').notNull().unique(),

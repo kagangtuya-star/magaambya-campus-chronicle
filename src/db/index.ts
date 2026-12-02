@@ -110,6 +110,34 @@ CREATE TABLE IF NOT EXISTS auth_states (
   created_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS embed_requests (
+  prepare_hash TEXT PRIMARY KEY NOT NULL,
+  request_id TEXT NOT NULL,
+  verifier_hash TEXT NOT NULL,
+  origin TEXT NOT NULL,
+  auth_state TEXT UNIQUE,
+  expires_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS embed_requests_expiry_idx ON embed_requests(expires_at);
+
+CREATE TABLE IF NOT EXISTS embed_handoffs (
+  code_hash TEXT PRIMARY KEY NOT NULL,
+  request_id TEXT NOT NULL,
+  verifier_hash TEXT NOT NULL,
+  origin TEXT NOT NULL,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  expires_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS embed_handoffs_expiry_idx ON embed_handoffs(expires_at);
+
+CREATE TABLE IF NOT EXISTS embed_sessions (
+  token_hash TEXT PRIMARY KEY NOT NULL,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  origin TEXT NOT NULL,
+  expires_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS embed_sessions_expiry_idx ON embed_sessions(expires_at);
+
 CREATE TABLE IF NOT EXISTS rule_packs (
   id TEXT PRIMARY KEY NOT NULL,
   slug TEXT NOT NULL UNIQUE,

@@ -13,7 +13,8 @@ import {
   Trash2,
   Users,
 } from 'lucide-react';
-import { apiFetch } from '@/lib/api-client';
+import { apiFetch, ApiClientError, logout } from '@/lib/api-client';
+import { isBearerMode } from '@/lib/browser-session';
 import type { AuthUserDTO, CampaignSummaryDTO } from '@/lib/view-models';
 import { ModalFolio, RankSealBadge, WaxSealButton } from '@/components/ui/primitives';
 import { MagaambyaWireframeCrest } from '@/components/ui/GameArt';
@@ -61,8 +62,9 @@ export default function HomePortalPage() {
         setRulePackSlug(rpRes.rulePacks[0].slug);
         setVariantKey(rpRes.rulePacks[0].variants[0]?.key || 'standard_4vol');
       }
-    } catch {
-      router.replace('/login');
+    } catch (err) {
+      if (err instanceof ApiClientError && err.status === 401) router.replace('/login');
+      else setError(err instanceof Error ? err.message : '加载战役失败');
     } finally {
       setLoading(false);
     }
@@ -119,8 +121,11 @@ export default function HomePortalPage() {
   };
 
   const handleLogout = async () => {
-    await apiFetch('/api/auth/logout', { method: 'POST' });
-    router.replace('/login');
+    try { await logout(); router.replace('/login'); }
+    catch (err) {
+      if (isBearerMode()) router.replace(`/login?error=${encodeURIComponent('本页会话已清除，服务端注销失败，请重新认证')}`);
+      else setError(err instanceof Error ? err.message : '注销失败');
+    }
   };
 
   if (loading) {
@@ -175,6 +180,7 @@ export default function HomePortalPage() {
       </header>
 
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-8 py-8 space-y-6 animate-fade-up">
+        {error && <p role="alert" className="text-sm text-[#d63a2f]">{error}</p>}
         <div className="ak-slab overflow-hidden">
           <div className="bg-[#151817] text-white px-5 pt-3 flex items-end justify-between gap-3">
             <div className="bg-white text-[#141716] px-4 py-2 font-display text-lg font-black">
