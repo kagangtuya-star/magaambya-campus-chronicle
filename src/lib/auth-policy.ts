@@ -1,6 +1,7 @@
 // Shared by the Node authentication services and the Edge CORS middleware.
 export function publicUrl(): string {
-  return (process.env.PUBLIC_URL || `http://localhost:${process.env.PORT || 3000}`).replace(/\/+$/, '');
+  // Prefer an application-specific value over generic variables inherited from other sites.
+  return (process.env.CAMPUS_PUBLIC_URL || process.env.PUBLIC_URL || `http://localhost:${process.env.PORT || 3000}`).trim().replace(/\/+$/, '');
 }
 
 export function publicOrigin(): string {

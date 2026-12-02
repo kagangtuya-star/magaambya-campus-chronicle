@@ -22,14 +22,14 @@ cp .env.example .env.local
 若本地尚未部署真实 SealChat，在 `.env.local` 中保持 `SEALCHAT_DEV_MODE=true` 即可在登录页使用开发模拟账号体验完整流程（生产构建下自动禁止）。
 
 若接入真实 SealChat，在 SealChat「平台管理 → 外站登录」中登记：
-- **回调地址**：`<PUBLIC_URL>/auth/sealchat/callback`
-- **入口地址**：`<PUBLIC_URL>/auth/sealchat/start`
+- **回调地址**：`<CAMPUS_PUBLIC_URL>/auth/sealchat/callback`
+- **入口地址**：`<CAMPUS_PUBLIC_URL>/auth/sealchat/start`
 
-并在 `.env.local` 中配置 `SEALCHAT_URL`、`SEALCHAT_CLIENT_ID`、`SEALCHAT_CLIENT_SECRET` 与 `PUBLIC_URL`。
+并在 `.env.local` 中配置 `SEALCHAT_URL`、`SEALCHAT_CLIENT_ID`、`SEALCHAT_CLIENT_SECRET` 与 `CAMPUS_PUBLIC_URL`。
 
-`PUBLIC_URL` 用于生成认证地址和登记的回调地址；SealChat 与应用可以跨站部署。嵌入页面可以通过其他应用访问地址打开，弹窗认证和后续 API 使用后端返回的应用服务地址。修改环境变量后重启应用，并重新发起登录。
+`CAMPUS_PUBLIC_URL` 统一用于生成弹窗入口、授权回调及 Cookie/CORS 来源。它优先于兼容旧部署的 `PUBLIC_URL`，避免同一终端或多个网站继承通用 `PUBLIC_URL` 时跳到别的网站。两者都未配置时使用 `http://localhost:<PORT>`（默认端口 3000）。例如登记 `http://127.0.0.1:3000/auth/sealchat/callback` 时，将 `CAMPUS_PUBLIC_URL` 设为 `http://127.0.0.1:3000`，不要混用 `localhost:5174`。SealChat 与应用可以跨站部署。嵌入页面可以通过其他应用访问地址打开，弹窗认证和后续 API 使用后端返回的应用服务地址。修改环境变量后重启应用，并重新发起登录。
 
-独立页面的会话 Cookie，以及顶层弹窗中每次请求独立的 state Cookie，使用 `HttpOnly; Path=/; SameSite=Lax`；`PUBLIC_URL` 为 HTTPS 时附加 `Secure`。iframe 自动使用下述 Bearer 会话，也可以用 `?embed=1` 显式启用。
+独立页面的会话 Cookie，以及顶层弹窗中每次请求独立的 state Cookie，使用 `HttpOnly; Path=/; SameSite=Lax`；有效公开地址为 HTTPS 时附加 `Secure`。iframe 自动使用下述 Bearer 会话，也可以用 `?embed=1` 显式启用。
 
 ### 跨站 iframe 登录与 sandbox
 

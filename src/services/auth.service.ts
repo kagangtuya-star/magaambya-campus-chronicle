@@ -6,7 +6,7 @@ import { authStates, externalIdentities, sessions, users } from '@/db/schema';
 import { generateId } from '@/lib/id';
 import type { AuthUserDTO } from '@/lib/view-models';
 import { AppError } from './errors';
-import { publicOrigin, requestOrigin, safeReturnPath } from '@/lib/auth-policy';
+import { publicOrigin, publicUrl as applicationPublicUrl, requestOrigin, safeReturnPath } from '@/lib/auth-policy';
 import { getEmbedSession } from './embed-auth.service';
 
 export const SESSION_COOKIE_NAME = 'cc_session';
@@ -29,9 +29,7 @@ export function getSealChatConfig() {
   const sealchatUrl = (process.env.SEALCHAT_URL || '').replace(/\/+$/, '');
   const clientId = process.env.SEALCHAT_CLIENT_ID || '';
   const clientSecret = process.env.SEALCHAT_CLIENT_SECRET || '';
-  const publicUrl = (
-    process.env.PUBLIC_URL || `http://localhost:${process.env.PORT || 3000}`
-  ).replace(/\/+$/, '');
+  const publicUrl = applicationPublicUrl();
   const redirectUri = `${publicUrl}/auth/sealchat/callback`;
   const secureCookie = publicUrl.startsWith('https://');
   const devMode =
