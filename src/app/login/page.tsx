@@ -78,6 +78,8 @@ function LoginContent() {
     }
   };
 
+  if (!status && !error) return <p role="status">正在检查登录状态…</p>;
+
   return (
     <div className="min-h-dvh flex flex-col ak-drafting">
       <div className="mg-branch-ribbon" />
@@ -167,7 +169,7 @@ function LoginContent() {
                 使用 SealChat 登录
               </WaxSealButton>
 
-              <WaxSealButton
+              {embedded && <WaxSealButton
                 variant="ghost"
                 size="md"
                 className="w-full"
@@ -176,9 +178,9 @@ function LoginContent() {
               >
                 <ExternalLink className="w-4 h-4 text-[#1d5ca8]" />
                 弹窗模式登录（SealChat iframe）
-              </WaxSealButton>
+              </WaxSealButton>}
 
-              {embedded && <p className="text-xs text-[#6d7571]">嵌入模式通过弹窗登录；刷新后需重新认证。请允许登录弹窗。</p>}
+              {embedded && <p className="text-xs text-[#6d7571]">嵌入登录需要允许弹窗。会话到期后请重新认证。</p>}
               {status && !status.authConfig.sealchatConfigured && (
                 <div className="text-[11px] text-[#9b5904] bg-[#fdf2df] border-l-3 border-[#d9820b] px-3 py-2">
                   未配置 SEALCHAT_URL / SEALCHAT_CLIENT_ID / SEALCHAT_CLIENT_SECRET。

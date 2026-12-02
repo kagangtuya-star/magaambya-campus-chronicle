@@ -52,7 +52,9 @@ cp .env.example .env.local
 | `GET /api/embed/session` | Bearer → `{ user, expiresAt }`，不回退 Cookie。 |
 | `POST /api/embed/logout` | Bearer → `{ ok: true }`，立即撤销当前令牌。现有 `/api/auth/logout` 也支持 Bearer。 |
 
-准备记录、交接码和会话存入 SQLite，凭据和令牌只保存哈希，并绑定浏览器 API 请求的来源。错误来源、请求 ID 或凭据不消费合法交接码。嵌入模式的所有业务 API（包括上传）均使用 `Authorization: Bearer ...` 和 `credentials: 'omit'`；业务权限继续按本站账号和战役成员校验。令牌只保存在当前页面内存，SPA 路由切换保留；刷新、关闭、注销或 15 分钟过期后需要重新点击认证。不提供刷新令牌。待处理记录和会话各有 1000 条容量保护；公网部署还应在反向代理按客户端 IP 限流。
+准备记录、交接码和会话存入 SQLite，凭据和令牌只保存哈希，并绑定浏览器 API 请求的来源。错误来源、请求 ID 或凭据不消费合法交接码。嵌入模式的所有业务 API（包括上传）均使用 `Authorization: Bearer ...` 和 `credentials: 'omit'`；业务权限继续按本站账号和战役成员校验。普通 URL iframe 仅在当前标签页的 `sessionStorage` 保存应用令牌、服务来源与服务端到期时间；刷新后先核对本站配置，再向服务端验证会话。opaque 来源或存储不可用时只保存在内存。恢复不会延长 15 分钟有效期，也不保证关闭重开后仍登录。待处理记录和会话各有 1000 条容量保护；公网部署还应在反向代理按客户端 IP 限流。
+
+普通页面使用数据库持久会话和 HttpOnly Cookie；嵌入弹窗仅授权当前应用令牌，不写入或覆盖普通页面身份，退出嵌入会话也不影响普通页面。长期静默登录需要另行设计：优先考虑同站 HTTPS、各应用独立子域名和 host-only Cookie。Cookie 不按端口隔离，同主机不同端口不构成身份边界；跨站 iframe 也不能依赖第三方 Cookie。
 
 `allow-popups allow-popups-to-escape-sandbox` 必须在所有祖先 iframe 中允许。弹窗会脱离 sandbox，原 iframe 保持隔离。SealChat 新版容器已提供这些权限；手写嵌入需要自行配置。被拦截时页面显示错误，不回退到 iframe 内跳转。跨站 URL iframe 中的 `allow-same-origin` 保留应用自己的 origin，不会让它与 SealChat 同源。
 

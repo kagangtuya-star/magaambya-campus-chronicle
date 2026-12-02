@@ -26,6 +26,8 @@ export async function apiFetch<T>(
     if (token) headers.set('Authorization', `Bearer ${token}`);
   }
   const requestUrl = bearer ? applicationUrl(url).href : url;
+  if (token && applicationUrl(requestUrl).origin !== applicationUrl('/').origin)
+    throw new Error('应用凭据不能发送到其他来源');
   if (
     options.body &&
     !(options.body instanceof FormData) &&

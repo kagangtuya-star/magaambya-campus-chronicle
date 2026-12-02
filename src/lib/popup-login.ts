@@ -44,9 +44,12 @@ export function popupLogin(): { result: Promise<void>; cancel: () => void } {
     window.removeEventListener('message', onMessage);
     try {
       if (event.data.ok !== true || typeof event.data.handoffCode !== 'string') throw new Error(event.data.message || '认证未完成');
-      const session = await apiFetch<{ sessionToken: string; expiresIn: number }>(new URL('/api/embed/exchange', service).href, {
-        method: 'POST', body: JSON.stringify({ requestId, verifier, handoffCode: event.data.handoffCode }), signal: controller.signal,
+      const exchanged = await fetch(new URL('/api/embed/exchange', service), {
+        method: 'POST', credentials: 'omit', redirect: 'error', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ requestId, verifier, handoffCode: event.data.handoffCode }), signal: controller.signal,
       });
+      if (!exchanged.ok) throw new Error('认证交接失败，请重新认证');
+      const session = await exchanged.json();
       if (settled) return;
       // Identity is obtained from a protected API, never from popup messages.
       const verified = await fetch(new URL('/api/embed/session', service), {
@@ -54,8 +57,9 @@ export function popupLogin(): { result: Promise<void>; cancel: () => void } {
         headers: { Authorization: `Bearer ${session.sessionToken}` },
       });
       if (!verified.ok) throw new Error('应用会话验证失败，请重新认证');
+      const { expiresAt } = await verified.json();
       if (settled) return;
-      setBrowserSession(session.sessionToken, session.expiresIn, service.href);
+      setBrowserSession(session.sessionToken, Date.parse(expiresAt), service.href);
       settled = true;
       cleanup();
       resolveResult();
@@ -70,6 +74,8 @@ export function popupLogin(): { result: Promise<void>; cancel: () => void } {
   }).then(({ startUrl }) => {
     if (settled) return;
     const start = applicationUrl(startUrl);
+    if (!['https:', 'http:'].includes(start.protocol) || start.username || start.password ||
+        start.pathname !== '/auth/sealchat/start') throw new Error('无效的认证地址');
     service = new URL('/', start);
     popup.location.replace(start.href);
   }).catch(error => fail(error instanceof Error ? error : new Error('无法发起认证')));
