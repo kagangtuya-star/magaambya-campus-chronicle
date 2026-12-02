@@ -7,3 +7,5 @@ data/
 test-results/
 playwright-report/
 *.log
+/sealchat-connect-site-demo
+sealchat-connect.md
