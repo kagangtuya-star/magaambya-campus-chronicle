@@ -9,7 +9,7 @@ const server = createServer(async (req, res) => {
   if (url.pathname === '/health') { res.end('ok'); return; }
   if (url.pathname === '/host') {
     const opaque = url.searchParams.has('opaque');
-    const sandbox = 'allow-scripts allow-popups allow-popups-to-escape-sandbox';
+    const sandbox = 'allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox';
     const frame = opaque
       ? `<iframe title="Campus" srcdoc="&lt;iframe title='Application' src='${app}/login?embed=1' style='width:100%;height:900px;border:0'&gt;&lt;/iframe&gt;" sandbox="${sandbox}" style="width:100%;height:950px;border:0"></iframe>`
       : `<iframe title="Application" src="${app}/login?embed=1" sandbox="${sandbox} allow-same-origin" style="width:100%;height:950px;border:0"></iframe>`;

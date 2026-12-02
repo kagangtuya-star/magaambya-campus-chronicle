@@ -1,6 +1,9 @@
-import { expect, test } from '@playwright/test';
+import { expect as baseExpect, test } from '@playwright/test';
 
-for (const mode of ['url', 'opaque-html']) {
+// The fixture uses next dev, which compiles routes on their first request.
+const expect = baseExpect.configure({ timeout: 30_000 });
+
+for (const mode of ['url', 'cross-site-url', 'opaque-html']) {
   test(`${mode}: popup authentication, business API, SPA navigation, logout and reload without cookies`, async ({ page, context }) => {
     await context.addCookies([{ name: 'cc_session', value: 'unusable_cookie_must_not_be_sent', url: 'http://127.0.0.1:3205' }]);
     await page.addInitScript(() => {
@@ -24,8 +27,9 @@ for (const mode of ['url', 'opaque-html']) {
     page.on('response', async res => {
       if (res.url().endsWith('/api/embed/exchange') && res.ok()) issuedToken = (await res.json()).sessionToken;
     });
-    await page.goto(`http://localhost:3206/host${mode === 'opaque-html' ? '?opaque=1' : ''}`);
-    const app = mode === 'url' ? page.frameLocator('iframe') : page.frameLocator('iframe').frameLocator('iframe');
+    const host = mode === 'url' ? '127.0.0.1' : 'localhost';
+    await page.goto(`http://${host}:3206/host${mode === 'opaque-html' ? '?opaque=1' : ''}`);
+    const app = mode === 'opaque-html' ? page.frameLocator('iframe').frameLocator('iframe') : page.frameLocator('iframe');
     await expect(app.getByTestId('sealchat-redirect-login')).toBeEnabled();
     const popupPromise = context.waitForEvent('page');
     await app.getByTestId('sealchat-redirect-login').click();
@@ -52,12 +56,22 @@ for (const mode of ['url', 'opaque-html']) {
     expect(business.every(call => call.auth?.startsWith('Bearer '))).toBe(true);
     if (mode === 'opaque-html') expect(calls.some(call => call.origin === 'null')).toBe(true);
     expect(issuedToken).toBeTruthy();
-    // Reload loses the memory token even though a Cookie is present in this browser.
+    const storageAvailable = await app.locator('body').evaluate(() => {
+      try {
+        sessionStorage.setItem('test-storage-probe', 'ok');
+        sessionStorage.removeItem('test-storage-probe');
+        return true;
+      } catch { return false; }
+    });
+    if (mode === 'url') expect(storageAvailable).toBe(true);
+    if (mode === 'opaque-html') expect(storageAvailable).toBe(false);
     await page.reload();
-    await expect(app.getByTestId('sealchat-redirect-login')).toBeEnabled();
-    const secondPopup = context.waitForEvent('page');
-    await app.getByTestId('sealchat-redirect-login').click();
-    await (await secondPopup).getByRole('link', { name: '确认登录' }).click();
+    if (!storageAvailable) {
+      await expect(app.getByTestId('sealchat-redirect-login')).toBeEnabled();
+      const secondPopup = context.waitForEvent('page');
+      await app.getByTestId('sealchat-redirect-login').click();
+      await (await secondPopup).getByRole('link', { name: '确认登录' }).click();
+    }
     await expect(app.getByText('我的战役书卷')).toBeVisible();
     await app.getByTitle('退出登录').click();
     await expect(app.getByTestId('sealchat-redirect-login')).toBeEnabled();

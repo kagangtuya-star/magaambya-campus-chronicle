@@ -61,6 +61,7 @@ beforeAll(async () => {
   tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cc-embed-'));
   vi.stubEnv('DATABASE_PATH', path.join(tmp, 'test.db'));
   vi.stubEnv('PUBLIC_URL', origin);
+  vi.stubEnv('CAMPUS_PUBLIC_URL', origin);
   vi.stubEnv('SESSION_SECRET', 'test-session-secret');
   vi.stubEnv('SEALCHAT_CLIENT_ID', 'scc_test');
   vi.stubEnv('SEALCHAT_CLIENT_SECRET', 'scs_test');
